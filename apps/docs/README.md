@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/create-next-app).
+# the-man-atelier
 
-## Getting Started
+Working name: **The Mane Atelier** — a web platform for an independent hairstyling and haircare business: a premium brand site, owner-approved appointment requests, an owner admin and, later, a curated product shop.
 
-First, run the development server:
+> **Status:** documentation phase. **No application code exists yet.** The brand name, prices, services, hours and policies are `TBD` and tracked in the [open questions](docs/00-start-here/open-questions.md).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Where to start
+
+| You are… | Read |
+|---|---|
+| The owner | [Discovery summary](docs/00-start-here/discovery-summary.md) → [Open questions](docs/00-start-here/open-questions.md) |
+| A developer | [Start here](docs/00-start-here/README.md) → [ADR register](docs/05-architecture/adr/README.md) → [`HANDOFF.md`](HANDOFF.md) → [`CLAUDE.md`](CLAUDE.md) |
+| A designer or reviewer | [Documentation map](docs/00-start-here/README.md#3-document-map) |
+
+## Repository layout
+
 ```
+docs/       product, requirements, UX, design, architecture (+ ADRs), database, API, security,
+            testing, development, operations, maintenance
+tooling/    docs-check: validates documentation links and IDs (node tooling/docs-check/check-docs.mjs)
+CLAUDE.md   rules for AI coding assistants      HANDOFF.md   session-to-session state
+```
+The planned code layout (`apps/web`, `packages/database`, `packages/validators`) is specified in [repository structure](docs/10-development/repository-structure.md); it is not created yet.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Working agreements
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Commit at stable checkpoints; never claim a push succeeded unless it did — see [git workflow](docs/10-development/git-workflow.md).
+- Never commit secrets, personal data or business-confidential material: **this repository is public** and MIT-licensed (confirm this is intended — Q-007).
+- Never invent business details; write `TBD (Q-nnn)`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load Inter, a custom Google Font.
+## Licence
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT — see [LICENSE](LICENSE). Brand assets and photography are not covered by the code licence and should not be committed without the owner's agreement.
