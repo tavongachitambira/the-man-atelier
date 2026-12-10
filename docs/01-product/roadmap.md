@@ -33,6 +33,26 @@ flowchart LR
 
 R2 and R3 can swap if the baseline shows no-shows or reviews matter more than product sales.
 
+### 2.1 Build sequencing (R1 implementation)
+
+R1 is built in **vertical slices**: each slice ends with something that works end to end and can be demonstrated, instead of finishing the whole backend before any screen exists.
+
+Rules:
+
+1. **Server-side logic first within each slice**, in this order: schema → domain code and tests → application service → Server Action → thin UI. There is no separate "backend phase".
+2. **The public brand site comes last.** It depends on the brand, photography and copy that do not exist yet (Q-001, Q-006, Q-052); earlier slices use plain, unbranded UI.
+3. **If work ever runs in parallel**, agree the Zod schemas (`packages/validators`) and the service signatures first; they are the contract between whoever builds each side.
+4. **Every slice ends at a stable checkpoint:** lint, types, tests and build pass, documents and `HANDOFF.md` are updated, and `main` stays green once CI exists.
+
+| Slice | What exists afterwards | Notes |
+|---|---|---|
+| **0 Walking skeleton** | Monorepo shell, database with the overlap constraint proven by a concurrency test, `/api/health`, CI, supply-chain settings | Only `apps/web`, `packages/database` and `packages/validators` ([repository structure](../10-development/repository-structure.md)) |
+| **1 Services and availability** | Service catalogue and the availability engine | Pure availability code first |
+| **2 Guest request** | A guest submits a request, gets a status/manage link and an acknowledgement email | Idempotent submission; email through the outbox ([ADR-0010](../05-architecture/adr/0010-notifications-outbox-and-channels.md)) |
+| **3 Owner inbox** | Owner approves, rejects or counter-offers; conflicts and audit trail; usable on a phone | Approval is one transaction ([ADR-0006](../05-architecture/adr/0006-owner-approved-booking-model.md)); needs the authentication decision ([ADR-0007](../05-architecture/adr/0007-authentication-strategy.md)) |
+| **4 Expiry, reminders, alerts** | Requests expire; reminders and owner alerts | Jobs as in [backend architecture §3](../05-architecture/backend-architecture.md) |
+| **5 Public brand site and launch checklist** | Brand pages and the launch checklist | Needs brand, photos and copy; see [quality gates](../09-testing-and-quality/quality-gates.md) |
+
 ## 3. Regulatory clocks that affect sequencing
 
 | Date | Effect |

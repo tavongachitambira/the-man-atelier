@@ -2,11 +2,11 @@
 
 > **Purpose:** The day-to-day loop from story to release, readiness and done definitions, and how AI coding assistants are configured and constrained.
 > **Status:** Draft v0.1 · 2026-12-07 · Proposed
-> **Related:** [Git workflow](git-workflow.md) · [Testing strategy](../09-testing-and-quality/testing-strategy.md) · [Quality gates](../09-testing-and-quality/quality-gates.md)
+> **Related:** [Git workflow](git-workflow.md) · [Testing strategy](../09-testing-and-quality/testing-strategy.md) · [Quality gates](../09-testing-and-quality/quality-gates.md) · [Build sequencing](../01-product/roadmap.md#21-build-sequencing-r1-implementation)
 
 ## 1. The loop
 
-1. Pick the next item from [HANDOFF.md](../../HANDOFF.md) / the [feature list](../01-product/feature-list.md); confirm its FR/AC/TC IDs and open `Q-` blockers.
+1. Pick the next item from [HANDOFF.md](../../HANDOFF.md) / the [feature list](../01-product/feature-list.md), in [slice order](../01-product/roadmap.md#21-build-sequencing-r1-implementation); confirm its FR/AC/TC IDs and open `Q-` blockers.
 2. Branch; write or update the failing tests (acceptance criteria first for risky logic).
 3. Implement in the right module and layer; keep domain code pure.
 4. Run format, lint, types, unit, integration (and E2E if the flow changed).
