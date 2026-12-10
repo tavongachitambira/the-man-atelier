@@ -28,7 +28,7 @@ Every state change that must be atomic (approve, cancel, reschedule-approve, cre
 - Migrations run in the deploy step by the **migrator** role, never at application start, and never from a preview build against production.
 - CI checks: schema drift, migrations apply to an empty database, migrations apply to a copy of the previous release's schema, and the constraint-existence test.
 - A backup (or provider restore point) precedes any destructive migration; rollback plans are written per migration.
-- Seeds: structural defaults and a **clearly fake** development dataset; never real customer data; business content (services, prices) is entered by the owner, not seeded.
+- Seeds: structural defaults and a **clearly fake** development dataset; never real customer data; business content (services, prices) is entered by the owner, not seeded. Anything that stands in for an unanswered owner question is a configurable **DEV DEFAULT** in seed/config only, labelled "DEV DEFAULT, not a business fact"; it never appears in public copy, documents or production configuration.
 
 ## 4. Retention and erasure
 

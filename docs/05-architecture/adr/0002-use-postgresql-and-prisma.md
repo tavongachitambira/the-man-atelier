@@ -1,6 +1,6 @@
 # ADR-0002: Use PostgreSQL with Prisma (raw SQL where required)
 
-- **Status:** Proposed · **Date:** 2026-12-07 · **Deciders:** owner + developer (pending)
+- **Status:** **Accepted** (2026-12-09, as written) · **Date:** 2026-12-07 · **Deciders:** developer
 - **Related:** [Database overview](../../06-database/database-overview.md) · [ADR-0006](0006-owner-approved-booking-model.md)
 
 ## Context

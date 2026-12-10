@@ -1,6 +1,6 @@
 # ADR-0006: Owner-approved booking with database-enforced overlap prevention
 
-- **Status:** **Accepted** (approval rule — stated in the brief; no compelling reason to revisit found) · **Proposed** (mechanism below) · **Date:** 2026-12-07
+- **Status:** **Accepted** (approval rule — stated in the brief, no compelling reason to revisit found; mechanism below accepted as written 2026-12-09) · **Date:** 2026-12-07 · **Deciders:** developer
 - **Related:** [Business rules](../../02-requirements/business-rules.md) · [Acceptance criteria](../../02-requirements/acceptance-criteria.md) · [Backend architecture §2](../backend-architecture.md) · [RISK-01, RISK-04](../../01-product/risk-register.md)
 
 ## Context

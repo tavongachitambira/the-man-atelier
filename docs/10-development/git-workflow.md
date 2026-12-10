@@ -8,6 +8,8 @@
 
 Trunk-based: `main` is always releasable. Short-lived branches `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>`. Merge by pull request (squash or rebase) after checks pass. Branch protection on `main`: required checks, no force-push, linear history. Releases tagged `vMAJOR.MINOR.PATCH`.
 
+**Current practice (decided 2026-12-09, single developer):** commit directly to `main` at stable checkpoints, after lint, types, tests and build pass, and keep `main` green once CI exists. The pull-request flow above applies once a second contributor joins or branch protection is switched on. Spikes (for example the authentication spike for [ADR-0007](../05-architecture/adr/0007-authentication-strategy.md)) live on throwaway branches whose code is never merged; only their findings are recorded in the ADR.
+
 ## 2. Commits
 
 **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `ci:`) with a body that says *why*. Reference IDs (`F-BKG-01`, `FR-…`, `ADR-…`) when relevant. Never commit secrets, `.env` files, personal data or business-confidential material — the repository is **public** (Q-007); secret-scanning push protection is on.

@@ -1,6 +1,6 @@
 # ADR-0013: API surface — Server Actions for first-party forms, route handlers for webhooks, jobs and external clients
 
-- **Status:** Proposed · **Date:** 2026-12-07 · **Deciders:** developer (pending)
+- **Status:** **Accepted** (2026-12-09, as written) · **Date:** 2026-12-07 · **Deciders:** developer
 - **Related:** [API overview](../../07-api-and-integrations/api-overview.md) · [API conventions](../../07-api-and-integrations/api-conventions.md) · [Security overview](../../08-security-and-compliance/security-overview.md)
 
 ## Context

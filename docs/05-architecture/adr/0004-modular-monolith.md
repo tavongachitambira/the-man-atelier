@@ -1,6 +1,6 @@
 # ADR-0004: Modular monolith
 
-- **Status:** Proposed · **Date:** 2026-12-07 · **Deciders:** owner + developer (pending)
+- **Status:** **Accepted** (2026-12-09, as written) · **Date:** 2026-12-07 · **Deciders:** developer
 - **Related:** [Architecture design](../architecture-design.md) · [microservices.io](https://microservices.io/articles/index.html) [S44](../../01-product/research/bibliography.md)
 
 ## Context

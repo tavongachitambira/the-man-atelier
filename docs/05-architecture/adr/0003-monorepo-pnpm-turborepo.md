@@ -1,6 +1,6 @@
 # ADR-0003: Monorepo with pnpm workspaces and Turborepo; package-justification test
 
-- **Status:** **Accepted** (monorepo from the start — brief) · **Proposed** (tooling and package set) · **Date:** 2026-12-07
+- **Status:** **Accepted** (monorepo from the start — brief; tooling and package set accepted as written 2026-12-09) · **Date:** 2026-12-07 · **Deciders:** developer
 - **Related:** [Repository structure](../../10-development/repository-structure.md) · [RISK-18](../../01-product/risk-register.md)
 
 ## Context

@@ -7,7 +7,7 @@
 ## 1. Language and tooling
 
 - **TypeScript strict**: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, no implicit `any`; `any` and non-null assertions need a comment.
-- **ESLint** (flat config) with TypeScript, React, hooks, `jsx-a11y`, import-boundary and security rules; **formatter** is Prettier or Biome (one only — decide at R1 start). Format and lint run on commit and in CI.
+- **ESLint** (flat config) with TypeScript, React, hooks, `jsx-a11y`, import-boundary and security rules; **formatter** is **Prettier** (decided 2026-12-09). Format and lint run on commit and in CI.
 - Node and package-manager versions pinned (`engines`, `packageManager`); lockfile committed.
 
 ## 2. Structure and boundaries

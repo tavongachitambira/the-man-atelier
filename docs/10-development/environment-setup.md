@@ -19,7 +19,7 @@ Linux, macOS and Windows with WSL2 are supported; **Linux or WSL2 is recommended
 ## 2. First run (target workflow)
 
 ```
-git clone https://github.com/31242199-lgtm/the-man-atelier.git
+git clone https://github.com/tavongachitambira/the-man-atelier.git
 cd the-man-atelier
 corepack enable
 pnpm install --frozen-lockfile

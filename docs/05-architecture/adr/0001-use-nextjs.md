@@ -1,6 +1,6 @@
 # ADR-0001: Use Next.js (App Router) with TypeScript
 
-- **Status:** Proposed · **Date:** 2026-12-07 · **Deciders:** owner + developer (pending)
+- **Status:** **Accepted** (2026-12-09, as written) · **Date:** 2026-12-07 · **Deciders:** developer
 - **Related:** [Technology stack](../technology-stack.md) · [Frontend architecture](../frontend-architecture.md)
 
 ## Context

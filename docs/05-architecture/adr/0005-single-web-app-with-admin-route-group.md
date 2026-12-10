@@ -1,6 +1,6 @@
 # ADR-0005: One web application; admin as a route group (optionally on its own hostname)
 
-- **Status:** Proposed · **Date:** 2026-12-07 · **Deciders:** owner + developer (pending)
+- **Status:** **Accepted** (2026-12-09, as written) · **Date:** 2026-12-07 · **Deciders:** developer
 - **Related:** [Access control](../../08-security-and-compliance/access-control.md) · [ADR-0012](0012-hosting-and-environments.md)
 
 ## Context

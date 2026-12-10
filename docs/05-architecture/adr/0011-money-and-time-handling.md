@@ -1,6 +1,6 @@
 # ADR-0011: Money and time handling
 
-- **Status:** Proposed · **Date:** 2026-12-07 · **Deciders:** developer (pending)
+- **Status:** **Accepted** (2026-12-09, as written) · **Date:** 2026-12-07 · **Deciders:** developer
 - **Related:** [Business rules](../../02-requirements/business-rules.md) · [Data dictionary](../../06-database/data-dictionary.md) · [Data integrity](../../06-database/data-integrity-and-migrations.md)
 
 ## Decision
