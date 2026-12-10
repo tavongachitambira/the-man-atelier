@@ -10,7 +10,7 @@
 
 | ID | Story | P | FR / AC |
 |---|---|---|---|
-| US-PUB-001 | As a **first-time client**, I want to see real examples of the stylist's work so that I can judge whether to trust her. | M | FR-PUB-004 |
+| US-PUB-001 | As a **first-time client**, I want to see real examples of the stylist's work so that I can judge whether to trust the stylist. | M | FR-PUB-004 |
 | US-PUB-002 | As a **first-time client**, I want to see each service's price range, what affects it and how long it takes so that I am not surprised. | M | FR-PUB-002, FR-PUB-003 |
 | US-PUB-003 | As a **visitor**, I want to find hours, location and how to reach the stylist so that I can plan. | M | FR-PUB-006 |
 | US-PUB-004 | As a **visitor**, I want clear cancellation and privacy policies so that I know the rules before I ask. | M | FR-PUB-007 |

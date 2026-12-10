@@ -39,7 +39,7 @@ The owner is a **customer of the platform too**: the admin must be usable on a p
 ## 5. Value proposition and differentiators
 
 - **For clients:** see the work, know the price range and rules *before* asking, request without an account, and know when to expect an answer.
-- **For the owner:** one calendar and inbox, no double-bookings, no commission, her own customer data.
+- **For the owner:** one calendar and inbox, no double-bookings, no commission, their own customer data.
 - **Differentiators:** (1) **approval-first booking designed as a feature**, with a promised reply window, alternatives and conflict handling; (2) honest, dark-pattern-free UI that is also compliant with Indian rules ([S22](research/bibliography.md)); (3) services and products in one customer record; (4) photography-led premium brand rather than a template.
 
 **Positioning statement (draft):** *For clients in [area TBD] who want a stylist they can trust, [Brand TBD] is an independent hair studio whose website lets you see the work, understand the price and request an appointment in minutes — and, over time, shop products curated by the stylist — without marketplace noise.*

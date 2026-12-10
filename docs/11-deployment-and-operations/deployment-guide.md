@@ -29,7 +29,7 @@ Application: redeploy the previous build (kept available). Database: migrations 
 5. Run all **20 checks** ([quality gates §2](../09-testing-and-quality/quality-gates.md)); share the home link on WhatsApp to confirm the preview.
 6. Submit the sitemap to Search Console; confirm analytics shows a live visit from a phone.
 7. Verify monitoring alerts by inducing a controlled failure; verify the backup and perform a restore drill.
-8. Owner acceptance: run a realistic day on her phone (request → approve → email → manage → cancel).
+8. Owner acceptance: run a realistic day on the owner's phone (request → approve → email → manage → cancel).
 9. Go live: switch DNS; announce; monitor closely for the first week (daily check of pending requests, outbox, errors).
 
 ## 4. First-week review

@@ -28,7 +28,7 @@ Home page, a service page, `/api/health`, and the request form render (every few
 
 | Alert | Condition (proposed) | Routes to |
 |---|---|---|
-| Site down | Check fails 2× | Developer (+ owner SMS/WhatsApp message by her choice) |
+| Site down | Check fails 2× | Developer (+ owner SMS/WhatsApp message by the owner's choice) |
 | **Pending request too old** | Oldest `REQUESTED` > 75% of reply window | Owner (the app's own alert) |
 | Outbox stuck/failures | Oldest pending > 10 min or `FAILED` count > 0 | Developer + visible in admin |
 | Job late/failing | Missed 2 runs or error | Developer |

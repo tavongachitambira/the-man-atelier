@@ -75,5 +75,5 @@ R3 may add `AWAITING_DEPOSIT` between `REQUESTED` and `APPROVED` if deposits are
 | BR-DAT-001 | Customer reference images are private, stripped of location metadata, and deleted after a retention period tied to the appointment *(see [privacy](../08-security-and-compliance/privacy-and-data-protection.md))*. |
 | BR-DAT-002 | A client photo is public only with a stored release. Minors' images are never published without verifiable parental consent ([S21](../01-product/research/bibliography.md)). |
 | BR-DAT-003 | Marketing messages require separate opt-in; transactional messages do not. |
-| BR-DAT-004 | The owner can export or erase a customer's data on request, except records the law or accounting requires her to keep. |
+| BR-DAT-004 | The owner can export or erase a customer's data on request, except records the law or accounting requires the owner to keep. |
 | BR-DAT-005 | The customer record stores the minimum needed: name, contact, consultation answers, history, consents. No date of birth, ID numbers or payment-card data. |

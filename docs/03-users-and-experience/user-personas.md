@@ -25,7 +25,7 @@
 - **Goal:** Fill the chair with the right clients, avoid chaos, keep control of who and when.
 - **Context:** Hands busy with a client much of the day; likely uses a phone; may be the only person who can answer enquiries.
 - **Needs:** One place to see and decide requests; no double-bookings; quick approve/reject on a phone; control over prices and policies; low admin burden.
-- **Fears:** Losing control to a marketplace, technology that takes time to maintain, data exposure, a calendar she cannot trust.
+- **Fears:** Losing control to a marketplace, technology that takes time to maintain, data exposure, a calendar they cannot trust.
 - **Design implications:** Mobile-first admin, one-tap decisions, conservative defaults, clear audit trail ([B-01–B-07](../01-product/research/business-problems.md)).
 
 ## Accessibility lens (applies to all)

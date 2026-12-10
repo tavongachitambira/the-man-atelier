@@ -35,7 +35,7 @@ Order states in [diagrams §5](../05-architecture/architecture-diagrams.md). Pay
 
 ## 5. Pay-at-salon (R1/R2)
 
-No gateway: the owner records payment manually (cash/UPI to her own QR). Optional UPI QR display is a static image, not an integration.
+No gateway: the owner records payment manually (cash/UPI to the owner's own QR). Optional UPI QR display is a static image, not an integration.
 
 ## 6. Testing
 

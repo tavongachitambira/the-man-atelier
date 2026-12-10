@@ -30,7 +30,7 @@
 | Resource | Who | How |
 |---|---|---|
 | Production database | Developer only, break-glass | Read-only role by default; write access time-boxed and logged |
-| Host/CI/secrets consoles | Developer; owner holds recovery for accounts she owns (domain, payment gateway) | MFA on every vendor account; no shared passwords; password manager |
+| Host/CI/secrets consoles | Developer; owner holds recovery for accounts they own (domain, payment gateway) | MFA on every vendor account; no shared passwords; password manager |
 | Source repository | Developer | Public read; write limited; branch protection; secret-scanning push protection |
 | Customer data in admin | Owner | Need-to-know; exports logged |
 | Backups | Developer/provider | Encrypted; restore access restricted |

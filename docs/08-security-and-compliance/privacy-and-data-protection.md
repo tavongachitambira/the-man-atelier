@@ -10,7 +10,7 @@ DPDP Rules notified 13–14 Nov 2025 (sources differ on the day) · consent-mana
 
 ## 2. Roles
 
-The owner's business is the **data fiduciary** (decides why and how data is processed). Hosting, email, media and payment providers are **processors** acting on her behalf (register: [third-party services](../07-api-and-integrations/third-party-services.md)). The grievance/privacy contact is to be named (Q-072).
+The owner's business is the **data fiduciary** (decides why and how data is processed). Hosting, email, media and payment providers are **processors** acting on the business's behalf (register: [third-party services](../07-api-and-integrations/third-party-services.md)). The grievance/privacy contact is to be named (Q-072).
 
 ## 3. Data inventory (R1)
 
