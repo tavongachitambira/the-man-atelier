@@ -6,12 +6,12 @@ Loaded at the start of every session. Keep this file short; details live in `doc
 A platform for an **existing independent hairstyling business** (one owner-stylist; services + haircare products; local customers in India). Working name "The Mane Atelier" (repo `the-man-atelier`). Customers *request* appointments; the **owner approves or rejects**. Start at `docs/00-start-here/README.md`; summary in `docs/00-start-here/discovery-summary.md`.
 
 ## Current phase
-**Documentation only.** Do **not** implement the application, add dependencies, create `package.json`/workspace files, or create database/Prisma files unless the user explicitly says implementation has started. Planned layout: `docs/05-architecture` and `docs/10-development/repository-structure.md`.
+**Implementation has started (2026-12-09), limited to the slice in progress** — see [build sequencing](docs/01-product/roadmap.md#21-build-sequencing-r1-implementation) and `HANDOFF.md`. Slice 0 (walking skeleton) comes first. Create only the apps/packages listed in `docs/10-development/repository-structure.md` (R1: `apps/web`, `packages/database`, `packages/validators`); write no payment code; do not add the `.claude/` folder yet; add a dependency only with a stated reason. Every other rule in this file still applies.
 
 ## Non-negotiable rules
-1. **Never invent business details** (name, prices, services, hours, policies, location, brands). Write `TBD (Q-nnn)` and add/point to a question in `docs/00-start-here/open-questions.md`.
+1. **Never invent business details** (name, prices, services, hours, policies, location, brands). Write `TBD (Q-nnn)` and add/point to a question in `docs/00-start-here/open-questions.md`. Only exception: configurable **DEV DEFAULTS** in seed/config, labelled "DEV DEFAULT, not a business fact" — never in public copy, docs or production config.
 2. **Never fabricate** statistics, sources or citations. Cite `[Sxx]` from `docs/01-product/research/bibliography.md`; label guesses *Assumption* or *Hypothesis*; keep India and international evidence distinct.
-3. **Decisions go in ADRs** (`docs/05-architecture/adr/`). Statuses: Accepted (only where the brief states a constraint), Proposed, Needs evaluation. Do not silently decide.
+3. **Decisions go in ADRs** (`docs/05-architecture/adr/`). Statuses: Accepted (the brief states it, or the developer signed it off — date in the ADR), Proposed, Needs evaluation. Do not silently decide.
 4. **Update docs with behaviour**: change the one authoritative document, keep IDs (`FR-`, `AC-`, `TC-`, `ADR-`, `Q-`…) consistent, add a changelog line.
 5. **Never commit secrets, personal data or business-confidential material.** The repo is public and MIT-licensed.
 6. **Security by default:** authorize in the data layer (deny by default); every Server Action is a public endpoint (authenticate, authorize, validate, rate-limit); amounts computed server-side; webhooks verified and idempotent; no PII/tokens/secrets in logs. See `docs/08-security-and-compliance/security-overview.md`.

@@ -1,8 +1,22 @@
 # Changelog
 
 > **Purpose:** History of notable changes to the documentation (and, later, the product). Format follows *Keep a Changelog*; versions follow SemVer once code exists.
-> **Status:** Living document · last updated 2026-12-07
+> **Status:** Living document · last updated 2026-12-09
 > **Related:** [Documentation guide §4](../00-start-here/documentation-guide.md) · [`HANDOFF.md`](../../HANDOFF.md)
+
+## [docs-0.1.1] — 2026-12-09
+
+### Changed
+- **Repository layout restored:** the docs set had been placed inside the Turborepo starter's `apps/docs/` (with `docs/` renamed to `adr/` to avoid `docs/docs`). It is back at the repository root as `docs/`, with `CLAUDE.md`, `HANDOFF.md`, `README.md`, `.gitignore` and `tooling/docs-check` at the root, as `repository-structure.md` specifies. The unused starter scaffold (`apps/web`, `apps/docs`, `packages/*`, its lockfile) was removed.
+- **Roadmap:** new section 2.1 *Build sequencing* (vertical slices 0–5, server-side logic first within a slice, public site last), linked from the development workflow.
+- **ADRs:** ADR-0001–0006, 0011 and 0013 accepted as written (2026-12-09); ADR-0007, 0009 and 0012 remain *Needs evaluation*; the register was updated.
+- **Decisions recorded:** Prettier as the formatter; single-developer practice of committing to `main` at stable checkpoints; DEV DEFAULT rule for seed/config.
+- **Wording:** neutral pronouns for the owner (nine occurrences).
+- **`CLAUDE.md`:** phase line (implementation started, limited to the slice in progress), DEV DEFAULT exception, ADR status wording.
+- Corrected the clone URL in `environment-setup.md`.
+
+### Added
+- `docs/04-design/ui-ux-implementation-playbook.md` — the supplied client-side playbook (S41) with an appendix listing the DesignMotionHQ pattern pages supplied for client-side work.
 
 ## [docs-0.1.0] — 2026-12-07
 
