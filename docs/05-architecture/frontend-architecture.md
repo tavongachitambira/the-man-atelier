@@ -41,7 +41,7 @@ Local component state for local UI; URL for shareable state (filters, step); no 
 
 ## 6. Components
 
-Layers: primitives (Button, Input) → composites (DatePicker, DataList) → patterns (RequestStepper, FilterBar) → pages. Components live in `apps/web/src/components` until a second consumer exists, then move to `packages/ui` ([repository structure](../10-development/repository-structure.md)). Styling via Tailwind with the semantic tokens of the [design system](../04-design/design-system.md).
+Layers: primitives (Button, Input) → composites (DatePicker, DataList) → patterns (RequestStepper, FilterBar) → pages. Components live in `apps/web/src/components` until a second consumer exists, then move to `packages/ui` ([repository structure](../10-development/repository-structure.md)). Styling via Tailwind with the semantic tokens of the [design system](../04-design/design-system.md). Interaction patterns (forms, feedback, overlays, motion) follow the [UI/UX Implementation Playbook](../04-design/ui-ux-implementation-playbook.md) and the pattern pages listed in its Appendix A.
 
 ## 7. Images and fonts
 

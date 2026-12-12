@@ -2,8 +2,8 @@
 
 > **Purpose:** Turn the supplied UI/UX playbook and pattern library into concrete rules for *this* product: the request flow, forms, feedback, overlays, motion, copy, and an honesty checklist.
 > **Status:** Draft v0.1 · 2026-12-07 · Proposed
-> **Sources:** the supplied *UI/UX Implementation Playbook* ([S41](../01-product/research/bibliography.md)) and the [DesignMotionHQ library](https://designmotionhq.com/patterns) ([S40](../01-product/research/bibliography.md); index page reviewed, individual pattern pages represented via the playbook).
-> **Related:** [Design principles](design-principles.md) · [Design system](design-system.md) · [Page specifications](page-specifications.md) · [Accessibility](accessibility-guidelines.md)
+> **Sources:** the supplied [*UI/UX Implementation Playbook*](ui-ux-implementation-playbook.md) ([S41](../01-product/research/bibliography.md)) and the [DesignMotionHQ library](https://designmotionhq.com/patterns) ([S40](../01-product/research/bibliography.md); index page reviewed, individual pattern pages represented via the playbook).
+> **Related:** [Design principles](design-principles.md) · [Design system](design-system.md) · [Page specifications](page-specifications.md) · [Accessibility](accessibility-guidelines.md) · [Implementation playbook](ui-ux-implementation-playbook.md)
 
 ## 1. Screen specification template (write before coding any screen)
 

@@ -74,8 +74,8 @@
 
 | ID | Source | Type | Access | Used for |
 |---|---|---|---|---|
-| S40 | [DesignMotionHQ — UX Pattern Library](https://designmotionhq.com/patterns) | Pattern library (76 patterns) | V (index page) | Pattern taxonomy. Individual pattern pages are represented through S41, not each fetched. |
-| S41 | UI/UX Implementation Playbook | Developer-supplied synthesis | S | Primary basis for [UI/UX guidelines](../../04-design/ui-ux-guidelines.md). |
+| S40 | [DesignMotionHQ — UX Pattern Library](https://designmotionhq.com/patterns) | Pattern library (76 patterns) | V (index page) | Pattern taxonomy. Individual pattern pages are represented through S41, not each fetched. The developer supplied 47 individual pattern-page URLs on 2026-12-09 (listed in Appendix A of the [playbook](../../04-design/ui-ux-implementation-playbook.md)); not yet fetched. |
+| S41 | UI/UX Implementation Playbook | Developer-supplied synthesis | S | Primary basis for [UI/UX guidelines](../../04-design/ui-ux-guidelines.md); copy kept at [ui-ux-implementation-playbook.md](../../04-design/ui-ux-implementation-playbook.md). |
 | S42 | The 20 Checks — what makes a vibe-coded site a real one | Supplied PDF (2026) | S | [Quality gates](../../09-testing-and-quality/quality-gates.md). Its legal notes are UK/EU-specific and were adapted to India. |
 | S43 | [Refactoring.Guru — Catalog of Design Patterns](https://refactoring.guru/design-patterns/catalog) | Reference (22 classic patterns) | V | Pattern vocabulary in [architecture design](../../05-architecture/architecture-design.md). |
 | S44 | [microservices.io — articles and pattern index](https://microservices.io/articles/index.html) | Reference | V (index) | Monolith vs microservices framing; transactional outbox, idempotent consumer, polling publisher, domain event, audit logging, exception tracking, health check API. |
