@@ -33,7 +33,7 @@ Cart, checkout, Razorpay, orders, inventory, returns (R2) · customer accounts (
 
 ## 4. Boundaries of this documentation phase
 
-Research, planning and documentation only. **No application code, dependencies, database files or package scaffolding are created** (brief §12). The monorepo is *specified* in [repository structure](../10-development/repository-structure.md), not built.
+The documentation phase was research, planning and documentation only (brief §12). Implementation then started in vertical slices ([build sequencing](roadmap.md#21-build-sequencing-r1-implementation)); Slice 0 (the walking skeleton) was built on 2026-12-12 and the rest of the monorepo is still *specified* in [repository structure](../10-development/repository-structure.md).
 
 ## 5. Scope-change rule
 

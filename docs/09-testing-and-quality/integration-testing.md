@@ -8,6 +8,8 @@
 
 Real **PostgreSQL** (same major as production) started by Docker Compose locally and as a service container in CI; migrations applied from scratch for each run; a transaction-per-test or truncate strategy for isolation; Mailpit for email. SQLite or in-memory substitutes are **not** used: the exclusion constraint and row locks exist only in PostgreSQL.
 
+**Implemented in Slice 0:** `@repo/database/testing` creates a uniquely named database per test file from `DATABASE_URL` (the role needs `CREATEDB`), applies the migration SQL from scratch and drops it afterwards, so files run in parallel with no shared state. The overlap suite runs 12 simultaneous overlapping inserts (exactly one wins), two deterministic barrier tests (the second writer is seen waiting on a lock in `pg_stat_activity`, then fails when the first commits or proceeds when it rolls back), half-open ranges, RELEASED entries and per-staff isolation. A **negative control** drops the constraint and asserts that all 12 inserts then succeed, so the burst test is known to be able to fail. `apps/web` has one end-to-end test of `/api/health/ready` against a real database.
+
 ## 2. Must-have suites
 
 | Suite | Cases |

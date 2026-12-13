@@ -13,6 +13,8 @@
 5. `.env.example` lists names with **fake** values only. Rotation steps exist for every secret.
 6. Missing optional integrations degrade gracefully (feature flag off).
 
+**Implemented in Slice 0** (`apps/web/src/modules/platform/env.ts`, zod): `APP_ENV` (required, no default, so a missing value can never mean "local"), `APP_URL` (http or https; https required when `APP_ENV=production`) and `DATABASE_URL` (PostgreSQL URL); `NODE_ENV` comes from the tools. The error names the variable and never echoes the value. Each later slice adds its own variables with the code that needs them. `DATABASE_MIGRATE_URL` is read only by the Prisma CLI.
+
 ## 2. Catalogue
 
 | Name | Scope | Secret | R | Purpose |

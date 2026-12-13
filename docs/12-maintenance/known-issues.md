@@ -38,3 +38,14 @@
 - R2 requirements are traced only where acceptance criteria and test cases already exist; the rest is completed at R2 start (shown as `—` in the matrix).
 - `docs/` deviates from the supplied tree by adding `01-product/research/`, `risk-register.md`, `discovery-summary.md`; no supplied file was dropped.
 - Size estimates in the roadmap are judgement (±50%).
+
+## 4. Implementation (Slice 0, 2026-12-12)
+
+| ID | Issue | Impact | Next step |
+|---|---|---|---|
+| KI-18 | **CI has not run on GitHub.** The push of `.github/workflows/ci.yml` was rejected: the fine-grained token lacked the *Workflows* permission. Every CI step was run locally except the Docker service container, the Prisma deploy path and drift check ([KI-20](known-issues.md)) and the checkout of a SHA-256 repository | The Slice 0 definition of done ("CI green") is **not met** until the workflow is on `main` and seen to pass | Give the token Contents and Workflows read/write (or push with your own credentials), push the `ci-workflow` commit, read the first run |
+| KI-19 | The authoring sandbox had **no Docker**: `docker-compose.yml` (PostgreSQL 18 and Mailpit) and the compose steps in the environment setup were never run. PostgreSQL 18.7 ran directly from binaries for every test | The compose file is syntax-checked only | `docker compose up -d` on a machine with Docker; confirm the PostgreSQL 18 volume mount |
+| KI-20 | `prisma migrate deploy`, `migrate diff` and `prisma db seed` were **not run locally**: the engine host `binaries.prisma.sh` was unreachable (`generate` works with a placeholder). The harness applied the same migration SQL; the seed script was not executed | A mistake in the hand-written initial DDL (names, types, defaults) would show as drift only in CI | First CI run, or locally: `pnpm db:migrate && pnpm --filter @repo/database db:diff && pnpm db:seed` |
+| KI-21 | The **SHA-256 object format** may not be supported by every tool (older Git, editors, integrations, GitHub features such as Dependabot or code scanning) | Unknown until each is used. `actions/checkout` v7 supports it by reading the repository's format, per its source | Confirm on the first CI run and when enabling each GitHub feature |
+| KI-22 | ESLint 10 runs with three plugins whose peer ranges list ESLint 9 at most (`eslint-plugin-react`, `-jsx-a11y`, `-import`, shipped by `eslint-config-next`); the warning is silenced with `peerDependencyRules` | Worked in the lint run and a violation probe, but is not officially supported | Re-check when those plugins declare ESLint 10 |
+| KI-23 | Next.js 16.5.1 (4 days old on 2026-12-12) was not adopted because of the 7-day release delay; no advisory affected 16.5.0 at that time | Possible fixes not yet applied | Re-check advisories at the start of Slice 1; adopt a 16.5.x release once it is 7 days old (SEC-019) |

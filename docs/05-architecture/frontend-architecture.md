@@ -63,6 +63,8 @@ Metadata API for per-page title/description/canonical/OG; generated `sitemap` an
 
 Nonce-based Content-Security-Policy, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors; manage/admin pages `noindex` and `no-referrer`; no secrets in `NEXT_PUBLIC_*` variables ([environment variables](../10-development/environment-variables.md)).
 
+**Slice 0 status:** the route groups `(site)`, `(book)` and `(admin)` exist with placeholder pages, `not-found` and `error` boundaries, and all strings in `src/i18n/messages.ts`. Static security headers are set in `next.config.ts`; `/admin` and `/manage` are `no-store`, `no-referrer` and `noindex`. The nonce-based CSP is **deferred** ([TD-14](../12-maintenance/technical-debt.md)) because a nonce forces dynamic rendering. The whole development build is `noindex` until the launch checklist removes it. No Tailwind yet ([TD-17](../12-maintenance/technical-debt.md)).
+
 ## 12. i18n and PWA
 
 English only at launch; strings externalised; URL structure allows a locale prefix later. Installable PWA (manifest) for the admin is R3; offline editing is **not** planned.

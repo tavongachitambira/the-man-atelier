@@ -8,7 +8,7 @@ Customers *request*; the owner *approves or rejects*. Risks: (1) approval latenc
 
 ## Decision
 1. **Requests do not block the calendar.** Only `APPROVED` appointments and owner blocks do (BR-BKG-001). This prevents slot-hoarding and keeps availability honest.
-2. **Overlap prevention is a database constraint** on a single `schedule_entry` table that holds appointments *and* blocks (per staff). Illustrative form — to be validated in a spike and delivered as a custom migration, **not created in this phase**:
+2. **Overlap prevention is a database constraint** on a single `schedule_entry` table that holds appointments *and* blocks (per staff). Delivered in Slice 0 as a custom migration (see the implementation notes); the form is:
 ```sql
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 ALTER TABLE schedule_entry
@@ -41,3 +41,10 @@ Measured approval latency harming conversion (M-03, M-05) → bring the hybrid f
 
 ## Open inputs
 Q-012 (processing/overlap), Q-015, Q-020–Q-025.
+
+## Implementation notes (Slice 0, 2026-12-12)
+
+- **Delivered** as `packages/database/prisma/migrations/20261212100100_schedule_entry_no_overlap/migration.sql`, in exactly the form above, plus `CHECK (end_at > start_at)` and `CHECK (kind <> 'APPOINTMENT' OR appointment_id IS NOT NULL)`. The columns are `start_at` and `end_at`, as in the illustration.
+- **The appointment foreign key.** The `appointment` table is created in Slice 2, so `schedule_entry.appointment_id` is a plain nullable unique column until then. The column and its CHECK exist from day one (the CHECK needs only the column); **Slice 2's migration adds the foreign key** `appointment_id → appointment(id)` together with the table. Slice 0 never writes an appointment id: the tests insert only `BLOCK` entries and assert that the CHECK rejects an `APPOINTMENT` entry without an id. Until Slice 2 nothing would stop a dangling id, which is acceptable because nothing writes one.
+- **Verified on PostgreSQL 18.7:** 12 simultaneous overlapping inserts, exactly one succeeds and the rest fail with SQLSTATE `23P01`; a second writer blocks on the first writer's uncommitted entry and fails when it commits, or proceeds when it rolls back; with `[)` ranges, 10:00–11:00 and 11:00–12:00 do not conflict; `RELEASED` entries do not block and cannot be re-activated into an overlap; different staff may share a slot. The negative control drops the constraint and shows that all 12 inserts then succeed.
+- This answers the decision's "validate in a spike": the constraint works as written with `btree_gist`, a trusted extension, so the migrator role needs only `CREATE` on the database.

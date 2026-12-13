@@ -1,6 +1,6 @@
 # Database Overview
 
-> **Purpose:** Principles and conventions for the PostgreSQL database. **Design only: no schema, migration or Prisma files exist or are created in this phase.**
+> **Purpose:** Principles and conventions for the PostgreSQL database. **Slice 0 (2026-12-12) created the first schema, two migrations and the Prisma setup for `staff` and `schedule_entry` only; everything else is still design.**
 > **Status:** Draft v0.1 · 2026-12-07 · Proposed
 > **Related:** [Data model](data-model.md) · [Schema](database-schema.md) · [Data integrity and migrations](data-integrity-and-migrations.md) · [ADR-0002](../05-architecture/adr/0002-use-postgresql-and-prisma.md)
 

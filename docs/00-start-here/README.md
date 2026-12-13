@@ -1,7 +1,7 @@
 # Start Here
 
 > **Purpose:** Orient anyone opening this documentation: what it is, how far it can be trusted, where to read first, and what is needed from the owner.
-> **Status:** Draft v0.1 · 2026-12-07 · Documentation phase — **no application code exists**
+> **Status:** Draft v0.1 · 2026-12-07 · Documentation phase complete; **implementation started 2026-12-09, Slice 0 (walking skeleton) built 2026-12-12** — see `HANDOFF.md`
 > **Related:** [Documentation guide](documentation-guide.md) · [Open questions](open-questions.md) · [Discovery summary](discovery-summary.md)
 
 ## 1. What this is

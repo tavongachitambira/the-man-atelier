@@ -1,7 +1,7 @@
 # CI/CD
 
 > **Purpose:** The automated pipeline that enforces quality and security and ships changes safely.
-> **Status:** Draft v0.1 · 2026-12-07 · Proposed (GitHub Actions assumed; the repository is on GitHub)
+> **Status:** v0.2 · 2026-12-12 · Slice 0 workflow written (GitHub Actions) but **not yet run on GitHub**: the push was rejected for a missing token permission ([KI-18](../12-maintenance/known-issues.md)). Sections 1–5 remain the target design
 > **Related:** [Quality gates](../09-testing-and-quality/quality-gates.md) · [Security testing](../09-testing-and-quality/security-testing.md) · [Deployment guide](deployment-guide.md)
 
 ## 1. Pipeline stages
@@ -30,7 +30,7 @@ Turborepo caches and orders tasks (generate → build → test); run only affect
 
 ## 3. Dependency updates
 
-Automated update PRs (Dependabot or Renovate) **grouped weekly**, with a **minimum release age** delay before adopting new versions (supply-chain defence; confirm the setting names in the current docs). Runtime dependencies are reviewed, not auto-merged; security fixes for the framework are expedited under the 72 h SLA ([SEC-019](../08-security-and-compliance/security-overview.md)). Lockfile changes are reviewed like code.
+Automated update PRs (Dependabot or Renovate) **grouped weekly**, with a **minimum release age** delay before adopting new versions (supply-chain defence; setting names verified in Slice 0: `minimumReleaseAge`, see section 6). Runtime dependencies are reviewed, not auto-merged; security fixes for the framework are expedited under the 72 h SLA ([SEC-019](../08-security-and-compliance/security-overview.md)). Lockfile changes are reviewed like code.
 
 ## 4. Migrations in CD
 
@@ -39,3 +39,24 @@ Run by the deploy job with the migrator credentials after a backup point exists;
 ## 5. Observability of the pipeline
 
 Required-check status visible on the repository; flaky tests tracked; pipeline duration budget (aim for a PR cycle under ~10 minutes) so the loop stays fast.
+
+## 6. Slice 0 implementation (2026-12-12)
+
+The workflow is `.github/workflows/ci.yml` with the composite action `.github/actions/setup`. **It has not run yet:** GitHub rejected the push because the fine-grained token lacked the *Workflows* permission ([KI-18](../12-maintenance/known-issues.md)). Every step was run locally instead; the exceptions are listed in KI-18 and [KI-20](../12-maintenance/known-issues.md).
+
+| Job | Steps |
+|---|---|
+| `docs` | `node tooling/docs-check/check-docs.mjs` |
+| `static` | `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test:tooling` |
+| `unit` | `pnpm test` |
+| `integration` | `postgres:18` service container, then `pnpm --filter @repo/database db:migrate` (the real Prisma deploy path), `db:diff` (drift check) and `pnpm test:integration` |
+| `build` | `pnpm build` with **no** application environment passed: the build must not need secrets |
+
+Choices and why:
+
+- **Pinned by commit SHA:** `actions/checkout` v7.0.1 and `actions/setup-node` v7.2.0 (each at least a week old when pinned; the SHAs are in the workflow). Checkout v7 reads the repository's object format and runs `git init --object-format=sha256`, which this SHA-256 repository needs; confirm on the first run ([KI-21](../12-maintenance/known-issues.md)).
+- **Least privilege:** workflow permissions `contents: read`; checkout does not persist credentials; runner `ubuntu-24.04`; per-job timeouts; pull-request runs cancel superseded runs, `main` runs do not.
+- **Toolchain:** Node from `.node-version`. Node 25 and later do not bundle Corepack, so the setup action installs `corepack@0.36.0`, runs `corepack enable`, and pnpm comes from `packageManager` (with its integrity hash). `pnpm install --frozen-lockfile` also re-checks the supply-chain policies against the lockfile.
+- **PostgreSQL major** is the same in `docker-compose.yml` and the service container (`postgres:18`).
+- **Pushing workflow files** needs a token with the Workflows permission (fine-grained) or the `workflow` scope (classic); Contents alone is rejected.
+- **Not yet in CI** ([TD-16](../12-maintenance/technical-debt.md)): package-store caching, CodeQL or semgrep, secret scanning, a dependency-audit job (`pnpm audit` was clean on 2026-12-12), end-to-end tests, preview deploys and branch protection.

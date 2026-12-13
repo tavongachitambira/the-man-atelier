@@ -50,6 +50,8 @@ Environment variables validated at startup (fail fast); secrets never in the rep
 
 Structured JSON logs with correlation IDs and no personal data; error tracking; `/api/health` (liveness) and a deeper readiness check; business alerts: oldest pending request age, outbox failures, job lateness, 5xx rate ([monitoring](../11-deployment-and-operations/monitoring-and-logging.md)).
 
+**Implemented in Slice 0:** `/api/health` is liveness only (no dependency is touched, so it never fails because the database is down) and `/api/health/ready` runs `SELECT 1` through the platform module with a 2-second limit and answers 200 or 503 with `{status, checks: {database}}`; neither exposes versions or error text. Logging is one JSON line per event through `platform.log` with stable event names. Environment validation lives in `apps/web/src/modules/platform/env.ts` and runs from `instrumentation.ts` at server start.
+
 ## 8. Failure modes
 
 | Failure | Behaviour |

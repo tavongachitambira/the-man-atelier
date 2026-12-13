@@ -2,7 +2,7 @@
 
 Working name: **The Mane Atelier** — a web platform for an independent hairstyling and haircare business: a premium brand site, owner-approved appointment requests, an owner admin and, later, a curated product shop.
 
-> **Status:** documentation phase. **No application code exists yet.** The brand name, prices, services, hours and policies are `TBD` and tracked in the [open questions](docs/00-start-here/open-questions.md).
+> **Status:** documentation phase complete; **implementation has started: Slice 0 (walking skeleton) is built** (see `HANDOFF.md`). The brand name, prices, services, hours and policies are `TBD` and tracked in the [open questions](docs/00-start-here/open-questions.md).
 
 ## Where to start
 
@@ -17,10 +17,11 @@ Working name: **The Mane Atelier** — a web platform for an independent hairsty
 ```
 docs/       product, requirements, UX, design, architecture (+ ADRs), database, API, security,
             testing, development, operations, maintenance
-tooling/    docs-check: validates documentation links and IDs (node tooling/docs-check/check-docs.mjs)
+apps/web, packages/database, packages/validators   the application (Slice 0)
+tooling/    docs-check (documentation links and IDs) and lint-rules (import-boundary rules and their test)
 CLAUDE.md   rules for AI coding assistants      HANDOFF.md   session-to-session state
 ```
-The planned code layout (`apps/web`, `packages/database`, `packages/validators`) is specified in [repository structure](docs/10-development/repository-structure.md); it is not created yet.
+Code lives in `apps/web` (Next.js), `packages/database` (Prisma schema, migrations, tests) and `packages/validators` (shared Zod schemas); see [repository structure](docs/10-development/repository-structure.md). Setup and commands: [environment setup](docs/10-development/environment-setup.md).
 
 ## Working agreements
 
