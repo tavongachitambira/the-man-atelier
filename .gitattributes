@@ -1,0 +1,2 @@
+# Normalise line endings (Windows editors outside WSL).
+* text=auto eol=lf

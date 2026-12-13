@@ -1,0 +1,66 @@
+// Slice 0 schema: only what the walking skeleton needs (docs/06-database/database-schema.md).
+// Conventions (docs/06-database/database-overview.md §2): snake_case singular tables, UUID primary keys
+// (time-ordered v7), timestamptz instants (UTC), checked enums, constraints in the database.
+//
+// Constructs Prisma cannot model live in a custom SQL migration, not here:
+//   - the exclusion constraint that makes double-booking impossible (ADR-0006),
+//   - the CHECK constraints on schedule_entry.
+// See prisma/migrations/20261212100100_schedule_entry_no_overlap/migration.sql.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ScheduleEntryKind {
+  APPOINTMENT
+  BLOCK
+
+  @@map("schedule_entry_kind")
+}
+
+enum ScheduleEntryStatus {
+  ACTIVE
+  RELEASED
+
+  @@map("schedule_entry_status")
+}
+
+/// One row per stylist. R1 seeds a single row (the owner); the schema is multi-stylist ready.
+model Staff {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  displayName String   @map("display_name")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  scheduleEntries ScheduleEntry[]
+
+  @@map("staff")
+}
+
+/// Appointments and owner blocks share one table so one constraint can forbid overlaps.
+/// end_at includes the service buffer. Only ACTIVE entries block the calendar.
+model ScheduleEntry {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  staffId       String              @map("staff_id") @db.Uuid
+  kind          ScheduleEntryKind
+  startAt       DateTime            @map("start_at") @db.Timestamptz(6)
+  endAt         DateTime            @map("end_at") @db.Timestamptz(6)
+  status        ScheduleEntryStatus @default(ACTIVE)
+  /// Slice 0: plain nullable column. The foreign key to appointment(id) arrives with the appointment
+  /// table in Slice 2 (see the migration notes and ADR-0006 implementation notes).
+  appointmentId String?             @unique @map("appointment_id") @db.Uuid
+  reason        String?
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  staff Staff @relation(fields: [staffId], references: [id])
+
+  @@index([staffId, startAt])
+  @@map("schedule_entry")
+}

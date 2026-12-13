@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { EnvValidationError, parseServerEnv } from './env';
+
+const valid = {
+  APP_ENV: 'local',
+  APP_URL: 'http://localhost:3000',
+  DATABASE_URL: 'postgresql://atelier:atelier_dev_password@localhost:5432/atelier',
+};
+
+describe('parseServerEnv', () => {
+  it('accepts a complete local configuration and defaults NODE_ENV', () => {
+    const env = parseServerEnv(valid);
+    expect(env.APP_ENV).toBe('local');
+    expect(env.NODE_ENV).toBe('development');
+    expect(env.DATABASE_URL).toBe(valid.DATABASE_URL);
+  });
+
+  it('refuses to start when a required variable is missing, naming it', () => {
+    const { DATABASE_URL: _omitted, ...withoutDatabase } = valid;
+    expect(() => parseServerEnv(withoutDatabase)).toThrow(EnvValidationError);
+    expect(() => parseServerEnv(withoutDatabase)).toThrow(/DATABASE_URL/);
+  });
+
+  it('does not treat a missing APP_ENV as local', () => {
+    const { APP_ENV: _omitted, ...withoutAppEnv } = valid;
+    expect(() => parseServerEnv(withoutAppEnv)).toThrow(/APP_ENV/);
+  });
+
+  it('rejects a DATABASE_URL that is not a PostgreSQL URL', () => {
+    expect(() => parseServerEnv({ ...valid, DATABASE_URL: 'mysql://localhost/db' })).toThrow(
+      /DATABASE_URL: must be a postgresql:\/\/ URL/,
+    );
+  });
+
+  it('rejects a non-http(s) APP_URL', () => {
+    expect(() => parseServerEnv({ ...valid, APP_URL: 'ftp://example.test' })).toThrow(/APP_URL/);
+  });
+
+  it('requires https for APP_URL in production', () => {
+    expect(() => parseServerEnv({ ...valid, APP_ENV: 'production' })).toThrow(
+      /APP_URL: must use https in production/,
+    );
+    expect(
+      parseServerEnv({ ...valid, APP_ENV: 'production', APP_URL: 'https://example.test' }).APP_ENV,
+    ).toBe('production');
+  });
+
+  it('never echoes a rejected value, because values can be secrets', () => {
+    const secretish = 'not-a-url-hunter2-s3cret';
+    try {
+      parseServerEnv({ ...valid, DATABASE_URL: secretish });
+      expect.unreachable('should have thrown');
+    } catch (error) {
+      expect(error).toBeInstanceOf(EnvValidationError);
+      expect((error as EnvValidationError).message).not.toContain('hunter2');
+      expect((error as EnvValidationError).message).not.toContain('s3cret');
+    }
+  });
+});

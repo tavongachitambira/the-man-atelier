@@ -1,3 +1,44 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - apps/*
+  - packages/*
+
+# Versions shared by more than one workspace. Exact pins only (docs/11-deployment-and-operations/ci-cd.md §3).
+catalog:
+  '@types/node': 26.6.11
+  typescript: 6.0.3
+  vite: 8.4.1
+  vitest: 5.1.2
+  zod: 4.6.7
+
+# --- Supply-chain controls (SEC-020; docs/11-deployment-and-operations/ci-cd.md §3) ---
+# pnpm 11+ reads settings from this file, not from .npmrc.
+minimumReleaseAge: 10080 # minutes (7 days): never resolve a release younger than this
+blockExoticSubdeps: true # transitive dependencies may not come from git URLs or tarball URLs
+strictDepBuilds: true # install fails if a dependency has a build script nobody reviewed
+saveExact: true # `pnpm add` writes exact versions, never ^ or ~
+# Install scripts are blocked unless listed here with a reason (see below).
+# Reviewed 2026-12-12. Every dependency with an install script must be listed, true (run) or false (skip).
+allowBuilds:
+  esbuild: false # postinstall only swaps in a faster launcher; the platform binary arrives as an optional dependency
+  prisma: false # preinstall self-check only
+  '@prisma/engines': false # postinstall downloads engine binaries; see ADR-0002 notes on the WASM schema engine
+
+# Refuse a release whose publishing trust is weaker than an earlier release of the same package
+# (a possible account takeover). Two reviewed exceptions, each pinned to an exact version:
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - prisma@7.10.1 # the CLI is published without provenance (7.10.0 too); @prisma/client keeps it. Reviewed 2026-12-12.
+  - eslint-import-resolver-typescript@3.10.1 # transitive via eslint-config-next, lint-time only. Reviewed 2026-12-12.
+
+overrides:
+  # GHSA-7589-6fvf-x4pw (ReDoS in Schema.TemplateLiteral, effect <=3.22.0). Pulled in only by @prisma/config
+  # (Prisma CLI, development time; no untrusted input). Remove when Prisma bumps its own pin (3.20.0).
+  effect: 3.22.5
+
+# eslint-plugin-import, -jsx-a11y and -react have not yet declared ESLint 10 in their peer ranges, but they run
+# correctly under it (eslint-config-next 16.5 ships them; checked by `pnpm lint` and the lint probe, 2026-12-12).
+peerDependencyRules:
+  allowedVersions:
+    'eslint-plugin-import>eslint': '10'
+    'eslint-plugin-jsx-a11y>eslint': '10'
+    'eslint-plugin-react>eslint': '10'

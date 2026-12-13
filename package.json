@@ -1,20 +1,35 @@
 {
-  "name": "proj",
+  "name": "the-man-atelier",
   "private": true,
+  "description": "Platform for an independent hairstyling business (working name). Start at docs/00-start-here/README.md.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26.14.0 <27",
+    "pnpm": ">=12.26.0 <13"
+  },
   "scripts": {
-    "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types"
+    "build": "turbo run build",
+    "lint": "turbo run lint && eslint eslint.config.mjs tooling/lint-rules --max-warnings 0",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "test:tooling": "node --test tooling/lint-rules/",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "docs:check": "node tooling/docs-check/check-docs.mjs",
+    "db:generate": "turbo run generate",
+    "db:migrate": "pnpm --filter @repo/database db:migrate",
+    "db:seed": "pnpm --filter @repo/database db:seed"
   },
   "devDependencies": {
-    "prettier": "3.9.6",
-    "turbo": "^2.11.14",
-    "typescript": "7.0.2"
-  },
-  "packageManager": "pnpm@11.25.0",
-  "engines": {
-    "node": ">=24"
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.0",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "prettier": "3.10.2",
+    "turbo": "2.11.13",
+    "typescript": "catalog:"
   }
 }

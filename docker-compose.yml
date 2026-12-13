@@ -1,0 +1,30 @@
+# Local development services. Every credential here is FAKE and for local use only.
+# PostgreSQL major version must match CI (.github/workflows/ci.yml) and docs/10-development/environment-setup.md.
+name: the-man-atelier
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: atelier
+      POSTGRES_PASSWORD: atelier_dev_password
+      POSTGRES_DB: atelier
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      # PostgreSQL 18 images keep the cluster in /var/lib/postgresql/18/docker, so mount the parent directory.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U atelier -d atelier']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # web UI for captured email
+
+volumes:
+  pgdata:

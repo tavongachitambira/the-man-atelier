@@ -26,15 +26,23 @@ const rel = (p) => relative(root, p).split(sep).join('/');
 const text = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]));
 
 const slug = (h) =>
-  h.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[`*_~]/g, '')
-    .replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
+  h
+    .trim()
+    .toLowerCase()
+    .replace(/<[^>]+>/g, '')
+    .replace(/[`*_~]/g, '')
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/\s/g, '-');
 
 function anchorsOf(content) {
   const set = new Set();
   const seen = new Map();
   let fence = false;
   for (const line of content.split('\n')) {
-    if (/^\s*```/.test(line)) { fence = !fence; continue; }
+    if (/^\s*```/.test(line)) {
+      fence = !fence;
+      continue;
+    }
     if (fence) continue;
     const m = /^#{1,6}\s+(.*)$/.exec(line);
     if (!m) continue;
@@ -51,28 +59,57 @@ const anchors = new Map(files.map((f) => [f, anchorsOf(text.get(f))]));
 const linkRe = /\[[^\]]*\]\(([^)\s]+)\)/g;
 for (const f of files) {
   let fence = false;
-  text.get(f).split('\n').forEach((line, i) => {
-    if (/^\s*```/.test(line)) { fence = !fence; return; }
-    if (fence) return;
-    for (const m of line.matchAll(linkRe)) {
-      const href = m[1];
-      if (/^(https?:|mailto:|tel:)/.test(href)) continue;
-      const [pathPart, hash] = href.split('#');
-      const target = pathPart ? resolve(dirname(f), decodeURIComponent(pathPart)) : f;
-      if (!existsSync(target)) { errors.push(`${rel(f)}:${i + 1} broken link → ${href}`); continue; }
-      if (hash && target.endsWith('.md')) {
-        if (!anchors.get(target)?.has(hash)) errors.push(`${rel(f)}:${i + 1} missing anchor → ${href}`);
+  text
+    .get(f)
+    .split('\n')
+    .forEach((line, i) => {
+      if (/^\s*```/.test(line)) {
+        fence = !fence;
+        return;
       }
-    }
-  });
+      if (fence) return;
+      for (const m of line.matchAll(linkRe)) {
+        const href = m[1];
+        if (/^(https?:|mailto:|tel:)/.test(href)) continue;
+        const [pathPart, hash] = href.split('#');
+        const target = pathPart ? resolve(dirname(f), decodeURIComponent(pathPart)) : f;
+        if (!existsSync(target)) {
+          errors.push(`${rel(f)}:${i + 1} broken link → ${href}`);
+          continue;
+        }
+        if (hash && target.endsWith('.md')) {
+          if (!anchors.get(target)?.has(hash))
+            errors.push(`${rel(f)}:${i + 1} missing anchor → ${href}`);
+        }
+      }
+    });
 }
 
 // 2. IDs -----------------------------------------------------------------
 const prefixes = [
-  'F-[A-Z]{3}-\\d{2}', 'FR-[A-Z]{3}-\\d{3}', 'NFR-[A-Z0-9]+-\\d{3}', 'BR-[A-Z]{3}-\\d{3}',
-  'US-[A-Z]{3}-\\d{3}', 'UC-\\d{2}', 'PG-A?\\d{2}', 'TC-[A-Z]{3}-\\d{3}', 'AC-[A-Z]{3}-\\d{2}',
-  'SEC-\\d{3}', 'RISK-\\d{2}', 'Q-\\d{3}', 'A-\\d{3}', 'C-\\d{3}', 'P-\\d{2}', 'B-\\d{2}',
-  'O-\\d{2}', 'M-\\d{2}', 'AB-\\d{2}', 'KI-\\d{2}', 'TD-\\d{2}', 'J-[CO]\\d{2}', 'S\\d{2}',
+  'F-[A-Z]{3}-\\d{2}',
+  'FR-[A-Z]{3}-\\d{3}',
+  'NFR-[A-Z0-9]+-\\d{3}',
+  'BR-[A-Z]{3}-\\d{3}',
+  'US-[A-Z]{3}-\\d{3}',
+  'UC-\\d{2}',
+  'PG-A?\\d{2}',
+  'TC-[A-Z]{3}-\\d{3}',
+  'AC-[A-Z]{3}-\\d{2}',
+  'SEC-\\d{3}',
+  'RISK-\\d{2}',
+  'Q-\\d{3}',
+  'A-\\d{3}',
+  'C-\\d{3}',
+  'P-\\d{2}',
+  'B-\\d{2}',
+  'O-\\d{2}',
+  'M-\\d{2}',
+  'AB-\\d{2}',
+  'KI-\\d{2}',
+  'TD-\\d{2}',
+  'J-[CO]\\d{2}',
+  'S\\d{2}',
 ];
 const idRe = new RegExp(`(?<![A-Za-z0-9-])(${prefixes.join('|')})(?![A-Za-z0-9])`, 'g');
 const defRe = new RegExp(`^(?:\\|\\s*\\**|#{2,4}\\s+)(${prefixes.join('|')})\\b`);
@@ -92,7 +129,8 @@ for (const f of files) {
 const adrFiles = files.map(rel).filter((p) => /docs\/05-architecture\/adr\/\d{4}-/.test(p));
 const adrIds = new Set(adrFiles.map((p) => `ADR-${/adr\/(\d{4})-/.exec(p)[1]}`));
 for (const [id, where] of referenced) {
-  if (!defined.has(id)) errors.push(`undefined ID ${id} referenced in: ${[...where].slice(0, 3).join(', ')}`);
+  if (!defined.has(id))
+    errors.push(`undefined ID ${id} referenced in: ${[...where].slice(0, 3).join(', ')}`);
 }
 const adrRef = /\bADR-(\d{4})\b/g;
 for (const f of files) {
@@ -105,14 +143,23 @@ for (const f of files) {
 for (const f of files) {
   const r = rel(f);
   const c = text.get(f);
-  if (r.startsWith('docs/') && !r.endsWith('adr/README.md') && !/> \*\*Purpose:\*\*/.test(c) && !/adr\/\d{4}-/.test(r))
+  if (
+    r.startsWith('docs/') &&
+    !r.endsWith('adr/README.md') &&
+    !/> \*\*Purpose:\*\*/.test(c) &&
+    !/adr\/\d{4}-/.test(r)
+  )
     warnings.push(`${r} lacks a "Purpose" header line`);
   const fences = c.match(/^```/gm) ?? [];
   if (fences.length % 2) errors.push(`${r} has an unbalanced code fence`);
   const re = /```mermaid\n([\s\S]*?)```/g;
   for (const m of c.matchAll(re)) {
     const first = m[1].trim().split('\n')[0].trim();
-    if (!/^(flowchart|graph|sequenceDiagram|stateDiagram-v2|erDiagram|gantt|journey|classDiagram|pie)\b/.test(first))
+    if (
+      !/^(flowchart|graph|sequenceDiagram|stateDiagram-v2|erDiagram|gantt|journey|classDiagram|pie)\b/.test(
+        first,
+      )
+    )
       errors.push(`${r} has a Mermaid block with an unknown first line: ${first}`);
   }
 }
@@ -132,12 +179,16 @@ const FR = tableRows('docs/02-requirements/functional-requirements.md', 'FR-[A-Z
 const AC = tableRows('docs/02-requirements/acceptance-criteria.md', 'AC-[A-Z]{3}-\\d{2}');
 const TC = tableRows('docs/09-testing-and-quality/test-cases.md', 'TC-[A-Z]{3}-\\d{3}');
 const US = tableRows('docs/03-users-and-experience/user-stories.md', 'US-[A-Z]{3}-\\d{3}');
-const has = (rows, id) => [...rows].filter(([, t]) => new RegExp(`(?<![A-Za-z0-9-])${id}(?![A-Za-z0-9])`).test(t)).map(([k]) => k);
+const has = (rows, id) =>
+  [...rows]
+    .filter(([, t]) => new RegExp(`(?<![A-Za-z0-9-])${id}(?![A-Za-z0-9])`).test(t))
+    .map(([k]) => k);
 const cols = (t) => t.split('|').map((x) => x.trim());
 const trace = [];
 for (const [id, rest] of FR) {
   const c = cols(rest); // requirement | feature | priority | release | ''
-  const rel = c[c.length - 2] ?? ''; const pri = c[c.length - 3] ?? '';
+  const rel = c[c.length - 2] ?? '';
+  const pri = c[c.length - 3] ?? '';
   const acs = has(AC, id);
   const tcs = [...new Set([...has(TC, id), ...acs.flatMap((a) => has(TC, a))])].sort();
   const uss = has(US, id);
@@ -145,13 +196,22 @@ for (const [id, rest] of FR) {
 }
 if (process.argv.includes('--matrix')) {
   const out = [];
-  out.push('# Traceability Matrix', '',
+  out.push(
+    '# Traceability Matrix',
+    '',
     '> **Purpose:** Show, for every functional requirement, the feature it implements, the stories that motivate it, the acceptance criteria that define it and the test cases that verify it.',
     '> **Status:** Generated snapshot · regenerate with `node tooling/docs-check/check-docs.mjs --matrix > docs/02-requirements/traceability-matrix.md`',
-    '> **Related:** [Functional requirements](functional-requirements.md) · [Acceptance criteria](acceptance-criteria.md) · [Test cases](../09-testing-and-quality/test-cases.md) · [Quality gates](../09-testing-and-quality/quality-gates.md)', '',
-    'Coverage rule (gate **G-TRACE**): every **R1** requirement has at least one acceptance criterion and one test case (directly or through its criterion); every **R1 Must** requirement also has a user story. R2 rows are shown as they stand and are completed at R2 start (`—` means not yet specified).', '',
-    '| FR | Feature | P | Rel | Stories | Acceptance criteria | Test cases |', '|---|---|---|---|---|---|---|');
-  for (const t of trace) out.push(`| ${t.id} | ${t.feature} | ${t.pri} | ${t.rel} | ${t.uss.join(', ') || '—'} | ${t.acs.join(', ') || '—'} | ${t.tcs.join(', ') || '—'} |`);
+    '> **Related:** [Functional requirements](functional-requirements.md) · [Acceptance criteria](acceptance-criteria.md) · [Test cases](../09-testing-and-quality/test-cases.md) · [Quality gates](../09-testing-and-quality/quality-gates.md)',
+    '',
+    'Coverage rule (gate **G-TRACE**): every **R1** requirement has at least one acceptance criterion and one test case (directly or through its criterion); every **R1 Must** requirement also has a user story. R2 rows are shown as they stand and are completed at R2 start (`—` means not yet specified).',
+    '',
+    '| FR | Feature | P | Rel | Stories | Acceptance criteria | Test cases |',
+    '|---|---|---|---|---|---|---|',
+  );
+  for (const t of trace)
+    out.push(
+      `| ${t.id} | ${t.feature} | ${t.pri} | ${t.rel} | ${t.uss.join(', ') || '—'} | ${t.acs.join(', ') || '—'} | ${t.tcs.join(', ') || '—'} |`,
+    );
   console.log(out.join('\n'));
   process.exit(0);
 }
@@ -159,20 +219,32 @@ for (const t of trace) {
   if (!t.rel.includes('R1')) continue;
   if (!t.acs.length) errors.push(`trace: ${t.id} (R1) has no acceptance criterion`);
   if (!t.tcs.length) errors.push(`trace: ${t.id} (R1) has no test case`);
-  if (t.pri.startsWith('M') && !t.uss.length) errors.push(`trace: ${t.id} (R1 Must) has no user story`);
+  if (t.pri.startsWith('M') && !t.uss.length)
+    errors.push(`trace: ${t.id} (R1 Must) has no user story`);
 }
 const frText = text.get(resolve(root, 'docs/02-requirements/functional-requirements.md')) ?? '';
 for (const [id, rest] of FEAT) {
   const c = cols(rest); // name | release | priority | solves | notes
-  const rel = c[c.length - 4] ?? ''; const pri = c[c.length - 3] ?? ''; const notes = c[c.length - 1] ?? '';
-  if (rel.startsWith('R1') && pri.startsWith('M') && !frText.includes(id) && !/process/i.test(notes))
+  const rel = c[c.length - 4] ?? '';
+  const pri = c[c.length - 3] ?? '';
+  const notes = c[c.length - 1] ?? '';
+  if (
+    rel.startsWith('R1') &&
+    pri.startsWith('M') &&
+    !frText.includes(id) &&
+    !/process/i.test(notes)
+  )
     errors.push(`trace: feature ${id} (R1 Must) is not referenced by any functional requirement`);
 }
 for (const [id] of AC) if (!has(TC, id).length) errors.push(`trace: ${id} has no test case`);
 
 // Report -----------------------------------------------------------------
-const unreferenced = [...defined].filter((id) => !referenced.has(id) || referenced.get(id).size < 1);
-console.log(`Checked ${files.length} Markdown files, ${defined.size} defined IDs, ${referenced.size} referenced IDs.`);
+const unreferenced = [...defined].filter(
+  (id) => !referenced.has(id) || referenced.get(id).size < 1,
+);
+console.log(
+  `Checked ${files.length} Markdown files, ${defined.size} defined IDs, ${referenced.size} referenced IDs.`,
+);
 for (const w of warnings) console.log(`WARN  ${w}`);
 for (const e of errors) console.log(`ERROR ${e}`);
 console.log(`${errors.length} error(s), ${warnings.length} warning(s).`);

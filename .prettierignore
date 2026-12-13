@@ -1,0 +1,13 @@
+# Generated, vendored or hand-formatted content is not reformatted.
+pnpm-lock.yaml
+.next
+.turbo
+coverage
+dist
+**/generated
+next-env.d.ts
+# Documentation is Markdown prose with tables; docs-check validates it instead.
+docs
+*.md
+# Migrations are reviewed SQL, not formatted code.
+packages/database/prisma/migrations
