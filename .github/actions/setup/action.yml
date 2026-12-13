@@ -1,0 +1,22 @@
+name: Set up toolchain
+description: Node from .node-version, pnpm through Corepack (version from packageManager), frozen-lockfile install.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
+
+    - name: Enable pnpm through Corepack
+      shell: bash
+      run: |
+        # Node 25 and later no longer bundle Corepack, so install it first (pinned).
+        npm install --global corepack@0.36.0
+        corepack enable
+        pnpm --version
+
+    - name: Install dependencies (frozen lockfile)
+      shell: bash
+      run: pnpm install --frozen-lockfile
