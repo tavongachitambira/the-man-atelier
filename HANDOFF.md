@@ -13,7 +13,7 @@
 | Item | Status |
 |---|---|
 | CI green | **Not met.** The workflow is written and every step was run locally, but it is not on `main` and has never run on GitHub (KI-18) |
-| docs-check clean | Met: 110 files, 0 errors |
+| docs-check clean | Met: 111 files, 725 IDs, 0 errors |
 | Concurrency test passes and fails without the constraint | Met on PostgreSQL 18.7 locally (12 simultaneous inserts leave exactly one; the in-suite negative control shows all 12 succeed without the constraint). Not yet run against the `postgres:18` container |
 | Real commands replace the "proposed" wording in `environment-setup.md` | Met; the Docker steps are marked not yet verified (KI-19) |
 | HANDOFF.md and changelog updated | Met |
