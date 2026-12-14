@@ -1,8 +1,19 @@
 # Changelog
 
 > **Purpose:** History of notable changes to the documentation (and, later, the product). Format follows *Keep a Changelog*; versions follow SemVer once code exists.
-> **Status:** Living document · last updated 2026-12-09
+> **Status:** Living document · last updated 2026-12-12
 > **Related:** [Documentation guide §4](../00-start-here/documentation-guide.md) · [`HANDOFF.md`](../../HANDOFF.md)
+
+## [slice-0] — 2026-12-12
+
+### Added
+- **Slice 0 (walking skeleton):** the monorepo shell (pnpm 12 workspaces and Turborepo with only `apps/web`, `packages/database`, `packages/validators`), a Next.js 16 App Router shell with route groups, `/api/health` and `/api/health/ready`, startup environment validation, baseline security headers; a Prisma 7 schema for `staff` and `schedule_entry`, two migrations (the second is custom SQL with the `btree_gist` exclusion constraint and CHECK constraints of ADR-0006), a DEV DEFAULT seed; integration tests on real PostgreSQL 18.7 (12 simultaneous overlapping inserts leave exactly one, deterministic barrier tests, a negative control that proves the test can fail); ESLint 10 flat config with import-boundary rules and a test that proves they fire; Prettier; `.env.example`; `docker-compose.yml`; supply-chain settings (7-day release delay, install scripts blocked, trust policy, exact pins, committed lockfile).
+- A CI workflow (GitHub Actions, actions pinned by SHA) **written but not yet on `main`**: the push was rejected for a missing token permission (KI-18).
+- Known issues KI-18–KI-23 and technical debt TD-14–TD-19.
+
+### Changed
+- `environment-setup.md` now lists real commands; ADR-0002 and ADR-0006 gained implementation notes and lost the "not created in this phase" wording; ADR-0007 gained the auth spike outcome (status unchanged: Needs evaluation); CI/CD, security overview, backend and frontend architecture, integration testing, data integrity, environment variables and repository structure gained implementation notes; README, start-here, database overview and scope status lines updated.
+- Version decisions recorded in the commit message of the code commit: Node 26.14.0 (current LTS), pnpm 12.26.0, TypeScript 6.0.3 (not 7: no JS API for typescript-eslint and `next build`), Next 16.5.0 with React 19.3.1 (the fix for the critical RSC advisory), Prisma 7.10.1, PostgreSQL 18, ESLint 10.
 
 ## [docs-0.1.1] — 2026-12-09
 

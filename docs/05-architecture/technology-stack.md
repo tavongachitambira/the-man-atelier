@@ -30,7 +30,7 @@
 
 ## Decisions that need a spike before sign-off
 
-1. **Auth** (ADR-0007): passkey + TOTP + magic link + sessions + Prisma adapter + admin hardening, in a throwaway branch; criteria listed in the ADR.
-2. **Prisma + exclusion constraint** (ADR-0002/0006): custom migration, raw-SQL approval path, integration test of concurrent approvals.
+1. **Auth** (ADR-0007): passkey + TOTP + magic link + sessions + Prisma adapter + admin hardening, in a throwaway branch; criteria listed in the ADR. **Spike run 2026-12-12; outcome and recommendation are in the ADR, the decision is pending.**
+2. **Prisma + exclusion constraint** (ADR-0002/0006): custom migration, raw-SQL approval path, integration test of concurrent approvals. **Migration and concurrency tests done in Slice 0** (see the ADR implementation notes); the raw-SQL approval path arrives in Slice 3.
 3. **Hosting + scheduler** (ADR-0012): cost, Mumbai-region availability, cron granularity, preview databases.
 4. **Media provider** (ADR-0009): private delivery, EXIF stripping, pricing at expected volume.

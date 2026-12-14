@@ -23,7 +23,7 @@
 | [0004](0004-modular-monolith.md) | Modular monolith | **Accepted** (2026-12-09) | 0003 | — |
 | [0005](0005-single-web-app-with-admin-route-group.md) | One web app; admin as a route group (optionally its own hostname) | **Accepted** (2026-12-09) | 0004, 0012 | — |
 | [0006](0006-owner-approved-booking-model.md) | Owner-approved booking with DB-enforced overlap prevention | **Accepted** (approval rule per brief; mechanism 2026-12-09) | 0002 | Concurrency test spike |
-| [0007](0007-authentication-strategy.md) | Authentication library and flows | **Needs evaluation** | 0005 | Auth spike |
+| [0007](0007-authentication-strategy.md) | Authentication library and flows | **Needs evaluation** | 0005 | Spike run 2026-12-12; decision pending |
 | [0008](0008-payments-razorpay-and-phasing.md) | Razorpay, phased to R2 | Proposed | Q-040 | Owner's gateway status |
 | [0009](0009-media-storage-and-delivery.md) | Media provider and private delivery | **Needs evaluation** | — | Provider spike, pricing |
 | [0010](0010-notifications-outbox-and-channels.md) | Outbox, email, WhatsApp links; API later | Proposed (email provider: needs evaluation) | 0004 | Email provider choice |
