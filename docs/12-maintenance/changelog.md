@@ -1,8 +1,13 @@
 # Changelog
 
 > **Purpose:** History of notable changes to the documentation (and, later, the product). Format follows *Keep a Changelog*; versions follow SemVer once code exists.
-> **Status:** Living document · last updated 2026-12-12
+> **Status:** Living document · last updated 2026-12-15
 > **Related:** [Documentation guide §4](../00-start-here/documentation-guide.md) · [`HANDOFF.md`](../../HANDOFF.md)
+
+## [slice-1] — in progress (started 2026-12-15)
+
+### Changed
+- **Next.js 16.5.1** (with `@next/env` and `eslint-config-next` 16.5.1) adopted: the newest 16.5.x release that is 7 days old (KI-23). It has no security content; the vendor's scheduled 2026-12-15 security release for the 16.5.x line was not yet published, so KI-23 stays open with the adoption route (SEC-019).
 
 ## [slice-0] — 2026-12-12
 
