@@ -1,11 +1,14 @@
-// Slice 0 schema: only what the walking skeleton needs (docs/06-database/database-schema.md).
+// Schema as of Slice 1 (docs/06-database/database-schema.md): the walking skeleton plus the service
+// catalogue and the availability configuration. Tables arrive with the slice that first needs them, and
+// so do columns (business_profile holds only the scheduling settings so far).
 // Conventions (docs/06-database/database-overview.md §2): snake_case singular tables, UUID primary keys
 // (time-ordered v7), timestamptz instants (UTC), checked enums, constraints in the database.
 //
-// Constructs Prisma cannot model live in a custom SQL migration, not here:
+// Constructs Prisma cannot model live in custom SQL migrations, not here:
 //   - the exclusion constraint that makes double-booking impossible (ADR-0006),
-//   - the CHECK constraints on schedule_entry.
-// See prisma/migrations/20261212100100_schedule_entry_no_overlap/migration.sql.
+//   - the CHECK constraints (schedule_entry, business_profile, service, availability_*).
+// See prisma/migrations/20261212100100_schedule_entry_no_overlap/migration.sql and
+// prisma/migrations/20261215100100_catalogue_and_availability_checks/migration.sql.
 
 generator client {
   provider = "prisma-client"
@@ -30,6 +33,22 @@ enum ScheduleEntryStatus {
   @@map("schedule_entry_status")
 }
 
+enum ServicePriceType {
+  FIXED
+  FROM
+  RANGE
+  CONSULTATION
+
+  @@map("service_price_type")
+}
+
+enum AvailabilityExceptionKind {
+  CLOSED
+  EXTRA_HOURS
+
+  @@map("availability_exception_kind")
+}
+
 /// One row per stylist. R1 seeds a single row (the owner); the schema is multi-stylist ready.
 model Staff {
   id          String   @id @default(uuid(7)) @db.Uuid
@@ -38,7 +57,9 @@ model Staff {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  scheduleEntries ScheduleEntry[]
+  scheduleEntries        ScheduleEntry[]
+  availabilityRules      AvailabilityRule[]
+  availabilityExceptions AvailabilityException[]
 
   @@map("staff")
 }
@@ -63,4 +84,105 @@ model ScheduleEntry {
 
   @@index([staffId, startAt])
   @@map("schedule_entry")
+}
+
+/// Singleton (id is always 1, enforced by a CHECK). Slice 1 holds only the scheduling settings; contact
+/// details, grievance fields and the like arrive with the slices that need them. No business values are
+/// defaulted here except the documented time zone: the owner's answers (Q-015) decide the rest, and the
+/// seed supplies labelled DEV DEFAULTS.
+model BusinessProfile {
+  id                     Int      @id @default(1) @db.SmallInt
+  timezone               String   @default("Asia/Kolkata")
+  minNoticeMinutes       Int      @map("min_notice_minutes")
+  bookingHorizonDays     Int      @map("booking_horizon_days")
+  slotGranularityMinutes Int      @map("slot_granularity_minutes")
+  /// Maximum appointments per local day; null means no cap.
+  dailyCap               Int?     @map("daily_cap")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("business_profile")
+}
+
+model ServiceCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  slug      String   @unique
+  name      String
+  sortOrder Int      @default(0) @map("sort_order")
+  isVisible Boolean  @default(true) @map("is_visible")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  services Service[]
+
+  @@map("service_category")
+}
+
+/// Prices are integer paise (ADR-0011). The price fields must match price_type (CHECK):
+/// FIXED min = max; FROM min only; RANGE min and max; CONSULTATION neither.
+/// duration_minutes and buffer_minutes feed the booking length (BR-BKG-011).
+model Service {
+  id              String           @id @default(uuid(7)) @db.Uuid
+  categoryId      String           @map("category_id") @db.Uuid
+  slug            String           @unique
+  name            String
+  summary         String
+  body            String?
+  suitability     String?
+  preparation     String?
+  priceType       ServicePriceType @map("price_type")
+  priceMinPaise   Int?             @map("price_min_paise")
+  priceMaxPaise   Int?             @map("price_max_paise")
+  priceFactors    String[]         @default([]) @map("price_factors")
+  durationMinutes Int              @map("duration_minutes")
+  bufferMinutes   Int              @default(0) @map("buffer_minutes")
+  isVisible       Boolean          @default(true) @map("is_visible")
+  sortOrder       Int              @default(0) @map("sort_order")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category ServiceCategory @relation(fields: [categoryId], references: [id])
+
+  @@index([categoryId, sortOrder])
+  @@map("service")
+}
+
+/// Weekly working hours in the business time zone. Several rows for one weekday express breaks.
+/// weekday: 0 = Sunday ... 6 = Saturday (the numbering of PostgreSQL's extract(dow) and JavaScript's
+/// getDay()). Times are local clock times, never instants (ADR-0011). valid_from and valid_to are
+/// inclusive local dates.
+model AvailabilityRule {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  staffId    String    @map("staff_id") @db.Uuid
+  weekday    Int       @db.SmallInt
+  startLocal DateTime  @map("start_local") @db.Time(0)
+  endLocal   DateTime  @map("end_local") @db.Time(0)
+  validFrom  DateTime? @map("valid_from") @db.Date
+  validTo    DateTime? @map("valid_to") @db.Date
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  staff Staff @relation(fields: [staffId], references: [id])
+
+  @@index([staffId, weekday])
+  @@map("availability_rule")
+}
+
+/// A local date that departs from the weekly rules. CLOSED without times closes the whole day (holidays);
+/// CLOSED with times closes that part of the day; EXTRA_HOURS adds working time (times required).
+model AvailabilityException {
+  id         String                    @id @default(uuid(7)) @db.Uuid
+  staffId    String                    @map("staff_id") @db.Uuid
+  localDate  DateTime                  @map("local_date") @db.Date
+  kind       AvailabilityExceptionKind
+  startLocal DateTime?                 @map("start_local") @db.Time(0)
+  endLocal   DateTime?                 @map("end_local") @db.Time(0)
+  reason     String?
+  createdAt  DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime                  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  staff Staff @relation(fields: [staffId], references: [id])
+
+  @@unique([staffId, localDate, kind, startLocal], map: "availability_exception_staff_local_date_kind_start_key")
+  @@map("availability_exception")
 }

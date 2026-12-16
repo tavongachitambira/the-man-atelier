@@ -8,4 +8,5 @@ export {
   FOREIGN_KEY_VIOLATION,
   hasSqlState,
   RESTRICT_VIOLATION,
+  UNIQUE_VIOLATION,
 } from './errors';

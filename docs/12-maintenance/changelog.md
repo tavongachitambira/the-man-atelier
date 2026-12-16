@@ -6,6 +6,11 @@
 
 ## [slice-1] — in progress (started 2026-12-15)
 
+### Added
+- **Catalogue and availability schema**: `business_profile` (scheduling settings only), `service_category`, `service`, `availability_rule`, `availability_exception`; Prisma-style DDL migration plus a custom CHECK migration (price fields match `price_type`, weekday 0 to 6, window and exception time rules, singleton profile). 47 schema tests assert every constraint by name.
+- **Labelled DEV DEFAULT seed** (`prisma/dev-defaults.ts`): placeholder staff, settings, two categories, four services (one per price type) and Tuesday-to-Saturday hours with a midday break; every text says "DEV DEFAULT, not a business fact". The seed is idempotent, keeps local edits, and is itself tested against the constraints.
+- Data dictionary and schema notes: weekday numbering (0 = Sunday), half-open local-time windows, inclusive validity dates, how exceptions combine, and what the profile settings mean.
+
 ### Changed
 - **Next.js 16.5.1** (with `@next/env` and `eslint-config-next` 16.5.1) adopted: the newest 16.5.x release that is 7 days old (KI-23). It has no security content; the vendor's scheduled 2026-12-15 security release for the 16.5.x line was not yet published, so KI-23 stays open with the adoption route (SEC-019).
 

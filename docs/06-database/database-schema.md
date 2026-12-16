@@ -8,6 +8,8 @@ PK = primary key; FK = foreign key; U = unique; CK = check. Enumerations are def
 
 ## R1 — configuration and catalogue
 
+> **Implemented in Slice 1** (migrations `20261215100000_catalogue_and_availability` and `20261215100100_catalogue_and_availability_checks`): `business_profile`, `service_category`, `service`, `availability_rule`, `availability_exception`. Tables and columns arrive with the slice that first needs them, so `business_profile` carries only `timezone`, `min_notice_minutes`, `booking_horizon_days`, `slot_granularity_minutes` and `daily_cap` for now; the contact, address and grievance columns follow with the slices that use them. Checks added beyond this document: `business_profile` singleton (`id = 1`), non-negative notice and horizon, positive granularity and cap, non-blank time zone; non-negative prices; RANGE needs `max ≥ min`; `availability_rule.valid_to ≥ valid_from`; an `availability_exception` with times needs both, with the end after the start (only `CLOSED` may omit both). Weekday numbering and the local-time columns are defined in the [data dictionary](data-dictionary.md).
+
 **business_profile** *(singleton)* — `id`; `display_name`; `legal_name` *(TBD, Q-002)*; `email`; `phone_e164`; address lines, `city`, `state`, `postal_code` *(TBD, Q-003)*; `map_url`; `timezone` default `Asia/Kolkata`; `reply_window_minutes` *(Q-020)*; `cancel_cutoff_minutes` *(Q-022)*; `min_notice_minutes`; `booking_horizon_days`; `slot_granularity_minutes`; `daily_cap` null; `grievance_name`, `grievance_email`. CK single row.
 
 **staff** — `id`; `display_name`; `is_active`. One seeded row (the owner).

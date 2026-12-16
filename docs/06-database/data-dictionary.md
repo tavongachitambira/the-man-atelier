@@ -38,6 +38,14 @@ Photos and free-text fields can contain more than intended (faces, children, hea
 | `appointment.contact_verified_at` | Set when the manage link is first opened (proves email access) |
 | `appointment.estimate_*` | Customer-facing estimate shown at request; the owner may change it at approval |
 | `schedule_entry.end_at` | Appointment end **including** buffer |
+| `availability_rule.weekday` | 0 = Sunday … 6 = Saturday (the numbering of PostgreSQL's `extract(dow)` and JavaScript's `getDay()`) |
+| `availability_rule` / `availability_exception` `start_local`, `end_local` | Local clock times in the business time zone (`business_profile.timezone`), never instants (ADR-0011). A window is half-open: `[start_local, end_local)` |
+| `availability_rule.valid_from`, `valid_to` | Inclusive local dates; null means unbounded |
+| `availability_exception` | `CLOSED` without times closes the whole local day (a holiday); `CLOSED` with times removes that part of the day; `EXTRA_HOURS` adds working time. A closure always wins over extra hours |
+| `business_profile.min_notice_minutes` | A start is offered only at or after *now + this many minutes* (BR-BKG-003) |
+| `business_profile.booking_horizon_days` | Starts are offered on local dates from today through today + N days, inclusive; 0 means today only |
+| `business_profile.slot_granularity_minutes` | Offered starts fall on multiples of this many minutes after local midnight |
+| `business_profile.daily_cap` | Maximum active appointments per local day, by start time; null means no cap |
 | `*_paise` | Integer paise (₹1 = 100 paise) |
 | `tax_rate_bp` | Basis points (1800 = 18%) — rates are TBD with the owner's CA |
 | `customer.erased_at` | Set when personal fields were removed/anonymised on request |

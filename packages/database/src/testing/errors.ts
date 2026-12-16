@@ -19,3 +19,4 @@ export const CHECK_VIOLATION = '23514';
 export const FOREIGN_KEY_VIOLATION = '23503';
 /** Raised by ON DELETE RESTRICT (NO ACTION raises 23503 instead). */
 export const RESTRICT_VIOLATION = '23001';
+export const UNIQUE_VIOLATION = '23505';
