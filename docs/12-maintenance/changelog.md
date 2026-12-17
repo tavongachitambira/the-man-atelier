@@ -9,9 +9,15 @@
 ### Added
 - **Catalogue and availability schema**: `business_profile` (scheduling settings only), `service_category`, `service`, `availability_rule`, `availability_exception`; Prisma-style DDL migration plus a custom CHECK migration (price fields match `price_type`, weekday 0 to 6, window and exception time rules, singleton profile). 47 schema tests assert every constraint by name.
 - **Labelled DEV DEFAULT seed** (`prisma/dev-defaults.ts`): placeholder staff, settings, two categories, four services (one per price type) and Tuesday-to-Saturday hours with a midday break; every text says "DEV DEFAULT, not a business fact". The seed is idempotent, keeps local edits, and is itself tested against the constraints.
+- **Availability engine** (`scheduling/domain`): a pure function of plain data (no database, no clock, no framework). It offers a start only if it is within the horizon and notice, on the slot grid, wholly inside one working window with its buffer, clear of every active entry (half-open ranges) and under the daily cap. 44 example tests plus 9 property tests (TC-BKG-012) checked against an independent minute-by-minute reference model and mutation-checked with eleven injected bugs. Clock changes are handled and tested with `America/New_York`. Definitions are in business rules, under BR-BKG-003.
+- **Catalogue and booking length** (`catalog-services`): public catalogue (visible categories and services in display order), resolving a customer's selection to one to three bookable services, booking length = sum of duration plus buffer per service (BR-BKG-011, TC-BKG-015), prices formatted from integer paise (`en-IN`).
+- **Availability use case** (`getAvailability`): selection, settings and calendar in, offered starts out, grouped by local date with previous and next range links; an injected clock; refuses an invalid selection and offers nothing (never guesses) when the business is not configured. 24 integration tests on PostgreSQL 18.7 for TC-BKG-002 and TC-ADM-013.
+- Shared request schemas for the availability query in `@repo/validators`.
+- **`fast-check` 4.11.0** as a dev dependency of the web app, for the property tests (the choice documented in the unit-testing guide). Exact pin; published 2026-11-21 (23 days old); MIT; SLSA provenance; no install scripts; its release notes list no security content.
 - Data dictionary and schema notes: weekday numbering (0 = Sunday), half-open local-time windows, inclusive validity dates, how exceptions combine, and what the profile settings mean.
 
 ### Changed
+- **ADR-0011** records the one date library: the platform's own `Temporal` (Node 26 and TypeScript 6.0.3 support it; no dependency), confined to `scheduling/domain/time.ts`; the technology-stack row is updated.
 - **Next.js 16.5.1** (with `@next/env` and `eslint-config-next` 16.5.1) adopted: the newest 16.5.x release that is 7 days old (KI-23). It has no security content; the vendor's scheduled 2026-12-15 security release for the 16.5.x line was not yet published, so KI-23 stays open with the adoption route (SEC-019).
 
 ## [slice-0] — 2026-12-12

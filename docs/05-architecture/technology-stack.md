@@ -19,7 +19,7 @@
 | Payments (R2) | **Razorpay** | Cashfree, PayU, PhonePe PG | UPI-first India market; 2% + GST standard fee ([S13](../01-product/research/bibliography.md), [S14](../01-product/research/bibliography.md)) | Owner's KYC and contract; promotional waivers expire | Fees verified (vendor) | [0008](adr/0008-payments-razorpay-and-phasing.md) |
 | Email | **To be evaluated** (Resend is the starting candidate) | Amazon SES, Postmark, Brevo, ZeptoMail | Deliverability, price, DX, India routing | Pricing not verified; SPF/DKIM/DMARC required | Not verified | [0010](adr/0010-notifications-outbox-and-channels.md) |
 | Validation | **Zod** | Valibot, ArkType | Shared client/server contracts | — | R | [0013](adr/0013-api-surface-actions-vs-route-handlers.md) |
-| Dates | One library, chosen once (Luxon or date-fns + tz); Temporal when stable | Native `Date` | Avoid time-zone bugs | — | R | [0011](adr/0011-money-and-time-handling.md) |
+| Dates | **Temporal** (native in Node 26, no dependency), confined to one file | Luxon; date-fns + tz; native `Date` | Avoid time-zone bugs; nothing to pin or audit | Needs Node 26+ at runtime (already required); reopen if hosting cannot provide it | verified (run on Node 26.14.0 and TypeScript 6.0.3, 2026-12-15) | [0011](adr/0011-money-and-time-handling.md) |
 | Unit/component tests | **Vitest** + **React Testing Library**; **fast-check** for the availability engine | Jest | Fast, TS-native; property tests find slot edge cases | — | R | — |
 | E2E | **Playwright** (mobile + desktop viewports) + axe | Cypress | Multi-browser, mobile emulation, trace viewer | — | R | — |
 | Integration test DB | Real PostgreSQL via containers/compose | SQLite stand-in | The overlap constraint and locks only exist in PostgreSQL | CI time | R | — |

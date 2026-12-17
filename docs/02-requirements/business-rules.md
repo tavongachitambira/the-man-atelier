@@ -48,6 +48,17 @@ R3 may add `AWAITING_DEPOSIT` between `REQUESTED` and `APPROVED` if deposits are
 | BR-BKG-012 | Rejection and expiry never reveal other customers' data or why a slot is taken. |
 | BR-BKG-013 | Availability text must be honest: "Available to request" — never scarcity claims ("only 1 left") ([S22](../01-product/research/bibliography.md)). |
 
+**How BR-BKG-003 is implemented (Slice 1).** The availability engine offers a start when all of these hold, using the settings in `business_profile` and the hours in `availability_rule` and `availability_exception` ([data dictionary](../06-database/data-dictionary.md)). These definitions are the engine's, fixed so the rule can be tested; the *numbers* (notice, horizon, granularity, cap, hours) stay the owner's decision *(Q-015)* and are seeded only as labelled DEV DEFAULTS.
+
+1. Its local date is today or later and no later than today + the horizon (a horizon of N days means today plus N more).
+2. It is at or after now + the minimum notice (the boundary instant itself is offered).
+3. It is on the slot grid: a multiple of the granularity after local midnight.
+4. The whole blocked interval, **buffer included**, lies inside one working window: a booking never spans a break or the end of the day, and the buffer must also fit before the window closes.
+5. It overlaps no active schedule entry; ranges are half-open, so an entry that ends exactly when the booking starts does not block it.
+6. Its local date has not reached the daily cap, if one is set. Only appointments count, by the local date they start; owner blocks do not.
+
+Working windows for a date are the weekly windows that apply (weekday and validity dates) plus extra-hours exceptions, minus closures; a whole-day closure wins over everything.
+
 ## 3. Pricing and display rules
 
 | ID | Rule |
