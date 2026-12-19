@@ -4,7 +4,7 @@
 > **Status:** Living document · last updated 2026-12-15
 > **Related:** [Documentation guide §4](../00-start-here/documentation-guide.md) · [`HANDOFF.md`](../../HANDOFF.md)
 
-## [slice-1] — in progress (started 2026-12-15)
+## [slice-1] — built and verified locally, not yet seen in CI (2026-12-15 to 2026-12-19)
 
 ### Added
 - **Catalogue and availability schema**: `business_profile` (scheduling settings only), `service_category`, `service`, `availability_rule`, `availability_exception`; Prisma-style DDL migration plus a custom CHECK migration (price fields match `price_type`, weekday 0 to 6, window and exception time rules, singleton profile). 47 schema tests assert every constraint by name.
