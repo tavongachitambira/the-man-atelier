@@ -29,13 +29,13 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@repo/database', '@repo/validators'],
-  async headers() {
-    return [
+  // Next.js expects a function that returns a promise; there is nothing to await here.
+  headers: () =>
+    Promise.resolve([
       { source: '/:path*', headers: baselineHeaders },
       { source: '/admin/:path*', headers: privatePageHeaders },
       { source: '/manage/:path*', headers: privatePageHeaders },
-    ];
-  },
+    ]),
 };
 
 export default nextConfig;

@@ -63,8 +63,8 @@ describe('overlapping ACTIVE entries for one staff member', () => {
       await first.query(insert, [staffId, at(0), at(60)]);
 
       await second.query('BEGIN');
-      const secondPid = (await second.query('SELECT pg_backend_pid() AS pid')).rows[0]
-        .pid as number;
+      const secondPid = (await second.query<{ pid: number }>('SELECT pg_backend_pid() AS pid'))
+        .rows[0]?.pid as number;
       let secondSettled = false;
       const secondOutcome = second.query(insert, [staffId, at(30), at(90)]).then(
         () => 'inserted' as const,
@@ -108,8 +108,8 @@ describe('overlapping ACTIVE entries for one staff member', () => {
       await first.query('BEGIN');
       await first.query(insert, [staffId, at(0), at(60)]);
       await second.query('BEGIN');
-      const secondPid = (await second.query('SELECT pg_backend_pid() AS pid')).rows[0]
-        .pid as number;
+      const secondPid = (await second.query<{ pid: number }>('SELECT pg_backend_pid() AS pid'))
+        .rows[0]?.pid as number;
       const secondInsert = second.query(insert, [staffId, at(30), at(90)]);
       await waitFor(
         async () =>

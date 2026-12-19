@@ -40,7 +40,7 @@ Smoke check: `curl localhost:3000/api/health` returns `{"status":"ok"}`; `curl l
 |---|---|
 | `pnpm dev` / `pnpm build` | Next.js development server / production build, through Turborepo |
 | `pnpm format` / `pnpm format:check` | Prettier write / check (code and configuration; Markdown is validated by docs-check instead) |
-| `pnpm lint` | ESLint: TypeScript, React, hooks, jsx-a11y, type-aware promise rules, import boundaries. Warnings fail |
+| `pnpm lint` | ESLint: TypeScript, React, hooks, jsx-a11y, the type-checked TypeScript rules (typescript-eslint `recommended-type-checked`), import boundaries, domain purity (no packages, frameworks, other modules or clock in `modules/*/domain`). Warnings fail |
 | `pnpm typecheck` | `tsc --noEmit` in every workspace (`next typegen` first in `apps/web`) |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:integration` | Integration tests on **real PostgreSQL**; needs `DATABASE_URL` and a role that may `CREATE DATABASE` |

@@ -1,5 +1,12 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": [
+    "eslint.config.mjs",
+    "tooling/lint-rules/*.mjs",
+    "!tooling/lint-rules/*.test.mjs",
+    "tsconfig.base.json",
+    ".node-version"
+  ],
   "ui": "stream",
   "tasks": {
     "generate": {
@@ -12,9 +19,15 @@
       "outputs": [".next/**", "!.next/cache/**"],
       "passThroughEnv": ["APP_ENV", "APP_URL", "DATABASE_URL"]
     },
-    "lint": { "dependsOn": ["^generate", "generate"] },
-    "typecheck": { "dependsOn": ["^generate", "generate"] },
-    "test": { "dependsOn": ["^generate", "generate"] },
+    "lint": {
+      "dependsOn": ["^generate", "generate"]
+    },
+    "typecheck": {
+      "dependsOn": ["^generate", "generate"]
+    },
+    "test": {
+      "dependsOn": ["^generate", "generate"]
+    },
     "test:integration": {
       "dependsOn": ["^generate", "generate"],
       "cache": false,

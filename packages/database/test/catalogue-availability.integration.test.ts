@@ -46,9 +46,9 @@ afterAll(async () => {
 describe('enums', () => {
   it('match the Prisma enums value for value', async () => {
     const values = async (type: string) =>
-      (await client.query(`SELECT unnest(enum_range(NULL::${type}))::text AS v`)).rows.map(
-        (r) => r.v,
-      );
+      (
+        await client.query<{ v: string }>(`SELECT unnest(enum_range(NULL::${type}))::text AS v`)
+      ).rows.map((r) => r.v);
     expect(await values('service_price_type')).toEqual(Object.values(ServicePriceType));
     expect(await values('availability_exception_kind')).toEqual(
       Object.values(AvailabilityExceptionKind),

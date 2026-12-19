@@ -16,7 +16,13 @@
 - **`fast-check` 4.11.0** as a dev dependency of the web app, for the property tests (the choice documented in the unit-testing guide). Exact pin; published 2026-11-21 (23 days old); MIT; SLSA provenance; no install scripts; its release notes list no security content.
 - Data dictionary and schema notes: weekday numbering (0 = Sunday), half-open local-time windows, inclusive validity dates, how exceptions combine, and what the profile settings mean.
 
+### Fixed
+- **Turborepo served stale lint and typecheck results after root configuration changed.** The tasks declared no inputs outside each package, so editing `eslint.config.mjs`, the lint rules, `tsconfig.base.json` or `.node-version` left cached results in place (found when the stricter rule set showed a clean lint that a fresh run did not give). These files are now global inputs in `turbo.json`; verified that editing the config or the rules re-runs the tasks and editing a rules test does not. CI always starts with an empty cache, so it was never affected.
+- `next.config.ts`: `headers` is now a plain function returning a promise instead of an `async` function with nothing to await (flagged by the type-checked rules).
+
 ### Changed
+- **Domain purity is now enforced by lint** (TD-15, partly): code in `modules/*/domain` may import no monorepo package, framework, Node built-in, other module or application/data code, and its non-test files may not read a clock or randomness (`Date.now()`, `new Date()`, `Math.random()`, `performance.now()`, `Temporal.Now`). The existing boundary probes also confirmed that deep imports, reverse module dependencies and UI access to the database are caught. Three new tooling tests.
+- **The whole typescript-eslint `recommended-type-checked` rule set is enabled** (TD-19 paid off). A trial found 16 findings, all untyped `pg` rows in database tests, now typed; no source file had one.
 - **ADR-0011** records the one date library: the platform's own `Temporal` (Node 26 and TypeScript 6.0.3 support it; no dependency), confined to `scheduling/domain/time.ts`; the technology-stack row is updated.
 - **Next.js 16.5.1** (with `@next/env` and `eslint-config-next` 16.5.1) adopted: the newest 16.5.x release that is 7 days old (KI-23). It has no security content; the vendor's scheduled 2026-12-15 security release for the 16.5.x line was not yet published, so KI-23 stays open with the adoption route (SEC-019).
 

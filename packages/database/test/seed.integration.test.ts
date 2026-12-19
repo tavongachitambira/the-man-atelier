@@ -33,7 +33,7 @@ afterAll(async () => {
 
 const counts = async () => {
   const one = async (table: string) =>
-    Number((await client.query(`SELECT count(*) AS n FROM ${table}`)).rows[0].n);
+    Number((await client.query<{ n: string }>(`SELECT count(*) AS n FROM ${table}`)).rows[0]?.n);
   return {
     staff: await one('staff'),
     profile: await one('business_profile'),
@@ -58,11 +58,11 @@ describe('prisma/seed.ts', () => {
     await seed({ DATABASE_URL: db.url, APP_ENV: 'local' });
     expect(await counts()).toEqual(first);
 
-    const texts = await client.query(
+    const texts = await client.query<{ name: string }>(
       `SELECT name FROM service UNION ALL SELECT name FROM service_category UNION ALL SELECT display_name FROM staff`,
     );
     for (const { name } of texts.rows) expect(name).toContain('DEV DEFAULT, not a business fact');
-    const { rows } = await client.query(
+    const { rows } = await client.query<{ t: string }>(
       'SELECT DISTINCT price_type::text AS t FROM service ORDER BY 1',
     );
     expect(rows.map((r) => r.t)).toEqual(['CONSULTATION', 'FIXED', 'FROM', 'RANGE']);
@@ -72,8 +72,10 @@ describe('prisma/seed.ts', () => {
     await client.query('UPDATE business_profile SET min_notice_minutes = 7');
     await client.query(`DELETE FROM availability_rule WHERE weekday <> 2`);
     await seed({ DATABASE_URL: db.url, APP_ENV: 'local' });
-    const profile = await client.query('SELECT min_notice_minutes FROM business_profile');
-    expect(profile.rows[0].min_notice_minutes).toBe(7);
+    const profile = await client.query<{ min_notice_minutes: number }>(
+      'SELECT min_notice_minutes FROM business_profile',
+    );
+    expect(profile.rows[0]?.min_notice_minutes).toBe(7);
     expect((await counts()).rules).toBe(2);
   });
 });

@@ -4,6 +4,8 @@
 > **Status:** Living · 2026-12-07
 > **Related:** [ADR register](../05-architecture/adr/README.md) · [Future improvements](future-improvements.md) · [Risk register](../01-product/risk-register.md)
 
+Paid-off items stay in the table, struck through and marked, so references to them in the changelog and handoff notes keep resolving.
+
 | ID | Debt | Why accepted | Pay-off trigger | Cost of delay |
 |---|---|---|---|---|
 | TD-01 | Admin inside the public app ([ADR-0005](../05-architecture/adr/0005-single-web-app-with-admin-route-group.md)) | One deploy, shared UI/auth | Separate security posture/cadence; assistant role; second stylist UX | Larger extraction later |
@@ -22,8 +24,8 @@
 
 Review at every release gate; delete items when paid.
 | TD-14 | Nonce-based CSP deferred; only static security headers are set (SEC-013) | A nonce forces dynamic rendering and needs the proxy file, which conflicts with static public pages ([frontend architecture §2, §11](../05-architecture/frontend-architecture.md)); Slice 0 has no inline scripts of its own | Slice 5 launch checklist, or the first third-party script or user-generated content | Weaker XSS containment |
-| TD-15 | Import-boundary rules are specifier-based ESLint rules: no cycle detection, and relative paths that climb into another module are not seen | No extra dependency; no domain modules exist yet | First module with a data layer (Slice 1): add a graph-aware checker (dependency-cruiser or eslint-plugin-boundaries) | A violation could slip through review |
+| TD-15 | Import-boundary rules are specifier-based ESLint rules: no cycle detection, and a relative path that climbs from the application or data layer into another module is not seen. Domain code is covered (Slice 1): no monorepo package, framework, Node built-in, other module or application/data import, and no clock or randomness in non-test files; the rules and their tests prove it | No extra dependency; the common mistakes are caught, and domain purity, the part that matters most, is enforced | An import cycle between modules, or the first deliberate-looking relative climb in an application or data file; or before Slice 3 adds modules that depend on each other (add dependency-cruiser or eslint-plugin-boundaries then) | A cycle or a relative-path bypass lands unnoticed |
 | TD-16 | CI has no package-store cache and no security stage (CodeQL, secret scanning, dependency audit, DAST) | Slice 0 scope was the minimum gating pipeline ([CI/CD §6](../11-deployment-and-operations/ci-cd.md)) | CI over 10 minutes, or before Slice 2 handles customer data | Slower feedback; scanning gaps |
 | TD-17 | Plain CSS foundation; Tailwind and shadcn/ui are not installed | The UI is unbranded and trivial; no dependency without a reason | First real UI (Slice 1 owner screens or Slice 2 forms) | Rework if hand-written CSS grows |
 | TD-18 | Held behind upstream: TypeScript 6.0.3 (7.x exists but has no JS compiler API for typescript-eslint and `next build`), Prisma 7.10.1 (8.0 is a release candidate), the `effect` override, the two `trustPolicy` exceptions (the Prisma CLI is published without provenance) | Tool compatibility and the supply-chain policy | typescript-eslint and Next support TypeScript 7; Prisma 8 is stable; every Prisma upgrade | Drift from current majors |
-| TD-19 | Type-aware lint is limited to three promise rules; `recommendedTypeChecked` is not enabled | Keeps lint fast and quiet for a skeleton | Slice 1 domain code | Type-unsafe code slips through |
+| TD-19 | ~~Type-aware lint limited to three promise rules~~ **Paid off in Slice 1:** the whole typescript-eslint `recommended-type-checked` set is enabled. The trial found 16 findings, all untyped `pg` rows in database tests, now typed; no source file had any | — | — | — |

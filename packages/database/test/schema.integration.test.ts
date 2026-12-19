@@ -51,16 +51,20 @@ describe('schedule_entry overlap constraint (ADR-0006)', () => {
   });
 
   it('has exactly one exclusion constraint, named schedule_entry_no_overlap, with the documented definition', async () => {
-    const { rows } = await client.query(
+    const { rows } = await client.query<{
+      conname: string;
+      convalidated: boolean;
+      definition: string;
+    }>(
       `SELECT conname, convalidated, pg_get_constraintdef(oid) AS definition
          FROM pg_constraint
         WHERE conrelid = 'schedule_entry'::regclass AND contype = 'x'`,
     );
     expect(rows).toHaveLength(1);
     const [constraint] = rows;
-    expect(constraint.conname).toBe('schedule_entry_no_overlap');
-    expect(constraint.convalidated).toBe(true);
-    const definition = String(constraint.definition).replace(/\s+/g, ' ');
+    expect(constraint?.conname).toBe('schedule_entry_no_overlap');
+    expect(constraint?.convalidated).toBe(true);
+    const definition = String(constraint?.definition).replace(/\s+/g, ' ');
     expect(definition).toContain('EXCLUDE USING gist');
     expect(definition).toContain('staff_id WITH =');
     expect(definition).toContain("tstzrange(start_at, end_at, '[)'::text) WITH &&");
@@ -106,7 +110,11 @@ describe('schema shape', () => {
   });
 
   it('uses uuid primary keys and timestamptz instants (ADR-0011)', async () => {
-    const { rows } = await client.query(
+    const { rows } = await client.query<{
+      table_name: string;
+      column_name: string;
+      data_type: string;
+    }>(
       `SELECT table_name, column_name, data_type
          FROM information_schema.columns
         WHERE table_schema = 'public'
