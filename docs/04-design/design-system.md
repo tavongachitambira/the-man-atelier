@@ -19,6 +19,18 @@ Tokens are **semantic** (purpose) and map to raw values in one place; themes cha
 | Layers | `z-base 0`, `z-sticky 10`, `z-dropdown 20`, `z-overlay 30`, `z-dialog 40`, `z-toast 50` | Documented scale; no ad-hoc z-index |
 | Layout | max content width, gutters, breakpoints (`sm 40rem`, `md 48rem`, `lg 64rem`, `xl 80rem`) | Mobile-first; container queries for reusable cards |
 
+**Values adopted in Slice 1** (neutral and unbranded; the brand is undecided, Q-001 and Q-006; see [playbook A.1](ui-ux-implementation-playbook.md#a1-foundations-pages-read-for-slice-1-december-2026)). `apps/web/src/styles/globals.css` defines them; components use the role names only.
+
+| Group | Value |
+|---|---|
+| Spacing | `space-N` = N × 4px: `space-1` 4, `space-2` 8, `space-3` 12 (inside a group), `space-4` 16, `space-6` 24, `space-10` 40 (between groups) |
+| Shape | `radius-sm` 4px, `radius-md` 8px (inputs, buttons), `radius-lg` 12px (cards), `radius-xl` 16px; 24px held back for large surfaces; inner radius = outer radius − padding |
+| Colour, light | `bg-canvas` `#ffffff`, `bg-surface` `#f4f4f5`, `text-primary` `#1b1b1d`, `text-muted` `#4a4d55`, `border-control` `#767a85`, `action-primary` `#1a4fb8`, `focus-ring` `#1a4fb8` |
+| Colour, dark | `bg-canvas` `#121212`, `bg-surface` `#1e1e20`, `text-primary` `#e4e4e6`, `text-muted` `#adb0b8`, `border-control` `#8a8d96`, `action-primary` `#8ab4f8`, `focus-ring` `#8ab4f8` |
+| Focus | 3px solid `focus-ring`, 3px offset, `:focus-visible` only, on links, buttons, inputs and checkbox rows |
+
+`border-control` is new: `border-subtle` stays for decorative dividers, which need not reach 3:1; the edge of an input or button must. Every pair was measured against both `bg-canvas` and `bg-surface` in both modes (text at least 13:1, muted text at least 7.7:1, links at least 6.7:1, control borders at least 3.9:1, focus ring at least 6.7:1). Not yet defined: `bg-raised`, `border-subtle`, `action-primary-contrast`, the feedback colours, typography scale, elevation, motion and layers, none of which Slice 1 needs.
+
 Implementation target: CSS custom properties exposed to Tailwind's theme layer; shadcn/ui components consume the same tokens ([ADR-0001](../05-architecture/adr/0001-use-nextjs.md), [technology stack](../05-architecture/technology-stack.md)).
 
 ## 2. Component inventory

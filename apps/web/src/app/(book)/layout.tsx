@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { SiteNav } from '@/components/site-nav';
 
 // Request flow and manage links: never indexed (frontend-architecture.md §1).
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function BookLayout({ children }: { children: ReactNode }) {
-  return <main id="main">{children}</main>;
+  return (
+    <>
+      <SiteNav />
+      <main id="main">{children}</main>
+    </>
+  );
 }

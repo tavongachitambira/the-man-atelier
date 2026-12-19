@@ -7,7 +7,10 @@ export default function HomePage() {
       <h1>{messages.home.heading}</h1>
       <p>{messages.home.body}</p>
       <p>
-        <Link href="/book">{messages.home.bookLink}</Link>
+        <Link href="/services">{messages.home.servicesLink}</Link>
+      </p>
+      <p>
+        <Link href="/book">{messages.home.timesLink}</Link>
       </p>
     </>
   );

@@ -10,7 +10,7 @@ export {
 export type { ServiceTiming } from './domain/booking-length';
 export { formatRupees } from './domain/money';
 export { describePrice } from './domain/price';
-export type { PriceDescription } from './domain/price';
+export type { PriceDescription, PricedService } from './domain/price';
 export type {
   BookableService,
   CatalogueCategory,

@@ -1,9 +1,55 @@
-/* Neutral, unbranded foundation styles. Brand tokens arrive with the public site (Q-001, Q-006). */
+/*
+ * Neutral, unbranded foundation styles. Brand tokens arrive with the public site (Q-001, Q-006).
+ *
+ * Tokens are named by role, never by value, and components use the role tokens only, so a rebrand edits this
+ * block and nothing else. Dark mode swaps the colour set; it never inverts. Rules applied here, from the
+ * DesignMotionHQ foundations pages read for Slice 1 (docs/04-design/ui-ux-implementation-playbook.md, A.1):
+ *   - spacing: gaps inside a group are smaller than gaps between groups (--space-3 inside, --space-10 between);
+ *   - shape: one radius scale, inputs one step below cards;
+ *   - focus: a visible ring on every interactive element, shown for keyboard use only (:focus-visible);
+ *   - dark: near-black base (not #000), surfaces lighter as they rise, off-white text (not #fff), lighter and
+ *     softer links.
+ * Contrast was computed, not assumed, on the base and the surface colour in both modes (WCAG 2.2 AA needs 4.5:1
+ * for text and 3:1 for controls): text 13.1 to 17.2, muted text 7.7 to 8.6, links 6.7 to 8.9, control borders
+ * 3.9 to 5.7, focus ring 6.7 to 8.9.
+ * Token names follow docs/04-design/design-system.md §1 (bg-canvas, text-primary, focus-ring, space-N = N x 4px).
+ */
 :root {
   color-scheme: light dark;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --measure: 40rem;
-  --space: 1rem;
+
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px: between things inside one group */
+  --space-4: 1rem; /* 16px */
+  --space-6: 1.5rem; /* 24px */
+  --space-10: 2.5rem; /* 40px: between groups */
+
+  --radius-sm: 4px;
+  --radius-md: 8px; /* inputs, buttons */
+  --radius-lg: 12px; /* cards */
+  --radius-xl: 16px; /* panels; 24px is reserved for large surfaces */
+
+  --bg-canvas: #ffffff;
+  --bg-surface: #f4f4f5;
+  --text-primary: #1b1b1d;
+  --text-muted: #4a4d55;
+  --border-control: #767a85;
+  --action-primary: #1a4fb8;
+  --focus-ring: #1a4fb8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #121212;
+    --bg-surface: #1e1e20;
+    --text-primary: #e4e4e6;
+    --text-muted: #adb0b8;
+    --border-control: #8a8d96;
+    --action-primary: #8ab4f8;
+    --focus-ring: #8ab4f8;
+  }
 }
 
 *,
@@ -16,40 +62,272 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   line-height: 1.6;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+a {
+  color: var(--action-primary);
 }
 
 main {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: calc(var(--space) * 2) var(--space);
+  padding: var(--space-6) var(--space-4) var(--space-10);
 }
 
 h1 {
   line-height: 1.2;
+  margin-block: 0 var(--space-4);
 }
 
+h2,
+h3 {
+  line-height: 1.3;
+}
+
+p {
+  margin-block: 0 var(--space-3);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* Focus: every interactive element gets a ring, for keyboard use only. The ring is thicker than the 2px
+   minimum on purpose. A checkbox row shows its ring around the whole row, so the label is inside it. */
 a:focus-visible,
-button:focus-visible {
-  outline: 3px solid currentColor;
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.choice input:focus-visible {
+  outline: none; /* replaced by the ring on the whole row, below */
+}
+
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
 .skip-link {
   position: absolute;
-  left: var(--space);
+  left: var(--space-4);
   top: -4rem;
-  padding: 0.5rem 0.75rem;
-  background: Canvas;
-  color: CanvasText;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
   border: 2px solid currentColor;
 }
 
 .skip-link:focus {
-  top: var(--space);
+  top: var(--space-4);
+}
+
+.site-header {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 
 button {
   font: inherit;
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   min-height: 2.75rem;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+input[type='date'] {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+}
+
+/* A group of related things: tight inside, wide between groups. Spacing groups before borders do. */
+.group {
+  margin-block: var(--space-10) 0;
+}
+
+.group > h2 {
+  margin-block: 0 var(--space-3);
+}
+
+.card-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+}
+
+.card > * {
+  margin-block: 0;
+}
+
+.card > * + * {
+  margin-block-start: var(--space-3);
+}
+
+.card h3 {
+  margin-block: 0;
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.facts dt {
+  color: var(--text-muted);
+  min-width: 4rem;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+/* The service picker */
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-block-end: var(--space-3);
+  font-weight: 600;
+}
+
+.field-group {
+  margin-block: 0 var(--space-6);
+}
+
+.field-group > p {
+  margin-block: 0 var(--space-2);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  align-items: start;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.choice input {
+  grid-row: 1 / span 2;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--action-primary);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-block: 0 var(--space-4);
+}
+
+.field label {
+  font-weight: 600;
+}
+
+/* The results */
+.notice {
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border-left: 4px solid var(--border-control);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.results {
+  margin-block-start: var(--space-10);
+}
+
+.results > h2 {
+  margin-block: 0 var(--space-3);
+}
+
+.day {
+  margin-block-start: var(--space-6);
+}
+
+.day > h3 {
+  margin-block: 0 var(--space-2);
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.times li {
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-block-start: var(--space-6);
 }
