@@ -6,7 +6,7 @@
 
 ## 1. Current state
 
-The repository started as an empty GitHub-initialised repo (MIT `LICENSE`, one-line `README.md`); a documentation phase added `docs/` and project guidance. **Slice 0 (2026-12-12) added the monorepo shell:** pnpm workspaces and Turborepo with exactly `apps/web`, `packages/database` and `packages/validators`; `tsconfig.base.json`, one ESLint flat config, Prettier, `.env.example`, `docker-compose.yml`, `.node-version`, and `tooling/lint-rules` (the import-boundary rules and a test that proves they fire). Packages are scoped `@repo/*` until the brand is final (Q-001). Not created: `apps/admin`, `packages/ui|auth|config|types|utils|api`, the `.claude/` folder. The CI workflow is written but not yet on `main` ([KI-18](../12-maintenance/known-issues.md)).
+The repository started as an empty GitHub-initialised repo (MIT `LICENSE`, one-line `README.md`); a documentation phase added `docs/` and project guidance. **Slice 0 (2026-12-12) added the monorepo shell:** pnpm workspaces and Turborepo with exactly `apps/web`, `packages/database` and `packages/validators`; `tsconfig.base.json`, one ESLint flat config, Prettier, `.env.example`, `docker-compose.yml`, `.node-version`, and `tooling/lint-rules` (the import-boundary rules and a test that proves they fire). Packages are scoped `@repo/*` until the brand is final (Q-001). Not created: `apps/admin`, `packages/ui|auth|config|types|utils|api`, the `.claude/` folder. The CI workflow is on `main` and passes ([KI-18](../12-maintenance/known-issues.md), resolved 2026-12-25).
 
 ## 2. Target layout at the start of R1
 

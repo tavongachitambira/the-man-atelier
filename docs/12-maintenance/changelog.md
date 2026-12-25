@@ -6,11 +6,18 @@
 
 ## [ci-landed] — 2026-12-25
 
+### Added
+- **CI on `main`** (`17e0c41`): the GitHub Actions workflow and the composite setup action. The first run (2026-12-25) passed all five jobs: docs check; format, lint and typecheck with the import-boundary test; unit tests; integration tests on a PostgreSQL 18 service container (migrations through `prisma migrate deploy`, the drift check, then the tests); and the production build with no application environment. Read through GitHub's API, not the log text.
+- A ruleset for `main`, ready to import (`.github/rulesets/main.json`): no deletion, no force push, the five checks required, repository-admin bypass. **Not enabled:** the authoring token has no *Administration* permission.
+
+### Changed
+- KI-18 and KI-23 resolved; KI-20 and KI-21 confirmed by the first run; KI-19 narrowed to `docker-compose.yml` itself. Slice 0's and Slice 1's definitions of done are met.
+
 ### Security
 - **Next.js 16.5.3** (with `@next/env` and `eslint-config-next` 16.5.3) replaces 16.5.1, which was in the range of the vendor's 2026-12-15 security release (eight advisories, fixed in 16.5.2). 16.5.3 is the newest release and 7.98 days old when pinned; its release notes carry no security content (KI-23, resolved).
 - **mysql2 3.25.0** override for GHSA-f763-mv98-7rv9 (high; reached only through the Prisma CLI, which pins 3.24.4; this project uses PostgreSQL only, so there was no exposure). `pnpm audit` is clean again (KI-26).
 
-## [slice-1] — built and verified locally, not yet seen in CI (2026-12-15 to 2026-12-19)
+## [slice-1] — built and verified locally, first seen in CI on 2026-12-25 (2026-12-15 to 2026-12-19)
 
 ### Added
 - **Catalogue and availability schema**: `business_profile` (scheduling settings only), `service_category`, `service`, `availability_rule`, `availability_exception`; Prisma-style DDL migration plus a custom CHECK migration (price fields match `price_type`, weekday 0 to 6, window and exception time rules, singleton profile). 47 schema tests assert every constraint by name.
@@ -40,7 +47,7 @@
 
 ### Added
 - **Slice 0 (walking skeleton):** the monorepo shell (pnpm 12 workspaces and Turborepo with only `apps/web`, `packages/database`, `packages/validators`), a Next.js 16 App Router shell with route groups, `/api/health` and `/api/health/ready`, startup environment validation, baseline security headers; a Prisma 7 schema for `staff` and `schedule_entry`, two migrations (the second is custom SQL with the `btree_gist` exclusion constraint and CHECK constraints of ADR-0006), a DEV DEFAULT seed; integration tests on real PostgreSQL 18.7 (12 simultaneous overlapping inserts leave exactly one, deterministic barrier tests, a negative control that proves the test can fail); ESLint 10 flat config with import-boundary rules and a test that proves they fire; Prettier; `.env.example`; `docker-compose.yml`; supply-chain settings (7-day release delay, install scripts blocked, trust policy, exact pins, committed lockfile).
-- A CI workflow (GitHub Actions, actions pinned by SHA) **written but not yet on `main`**: the push was rejected for a missing token permission (KI-18).
+- A CI workflow (GitHub Actions, actions pinned by SHA) **written but not yet on `main`**: the push was rejected for a missing token permission (KI-18); it landed on 2026-12-25 (see `[ci-landed]`).
 - Known issues KI-18–KI-23 and technical debt TD-14–TD-19.
 
 ### Changed
