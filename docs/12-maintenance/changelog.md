@@ -7,7 +7,7 @@
 ## [slice-2] — in progress (2026-12-25 onward)
 
 ### Added
-- **Part 1, the request schema.** Tables `customer`, `appointment`, `appointment_service`, `appointment_preference`, `manage_token` and `outbox_event`, the enums `appointment_status` and `outbox_event_status`, the `citext` extension, and the foreign key from `schedule_entry.appointment_id` (ADR-0006). Prisma-style migration plus a CHECK migration; 88 new integration tests. See the implementation notes in `database-schema.md`, ADR-0006 and ADR-0010 (the outbox carries identifiers only; the manage token is minted when the e-mail is sent).
+- **Part 1, the request schema.** Tables `customer`, `appointment`, `appointment_service`, `appointment_preference`, `manage_token` and `outbox_event`, the enums `appointment_status` and `outbox_event_status`, the `citext` extension, and the foreign key from `schedule_entry.appointment_id` (ADR-0006). Prisma-style migration plus a CHECK migration; 88 new integration tests; CI passed on it (run 51844505458), including `prisma migrate deploy` and the drift check. See the implementation notes in `database-schema.md`, ADR-0006 and ADR-0010 (the outbox carries identifiers only; the manage token is minted when the e-mail is sent).
 
 ### Changed
 - The capped-day availability test creates a real appointment (the foreign key refuses an invented id), and the suite reset deletes appointments and customers.
