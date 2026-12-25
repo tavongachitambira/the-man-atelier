@@ -14,10 +14,10 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
-    "@next/env": "16.5.1",
+    "@next/env": "16.5.3",
     "@repo/database": "workspace:*",
     "@repo/validators": "workspace:*",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",

@@ -1,8 +1,13 @@
 # Changelog
 
 > **Purpose:** History of notable changes to the documentation (and, later, the product). Format follows *Keep a Changelog*; versions follow SemVer once code exists.
-> **Status:** Living document · last updated 2026-12-15
+> **Status:** Living document · last updated 2026-12-25
 > **Related:** [Documentation guide §4](../00-start-here/documentation-guide.md) · [`HANDOFF.md`](../../HANDOFF.md)
+
+## [ci-landed] — 2026-12-25
+
+### Security
+- **Next.js 16.5.3** (with `@next/env` and `eslint-config-next` 16.5.3) replaces 16.5.1, which was in the range of the vendor's 2026-12-15 security release (eight advisories, fixed in 16.5.2). 16.5.3 is the newest release and 7.98 days old when pinned; its release notes carry no security content (KI-23, resolved).
 
 ## [slice-1] — built and verified locally, not yet seen in CI (2026-12-15 to 2026-12-19)
 
