@@ -8,6 +8,7 @@
 
 ### Security
 - **Next.js 16.5.3** (with `@next/env` and `eslint-config-next` 16.5.3) replaces 16.5.1, which was in the range of the vendor's 2026-12-15 security release (eight advisories, fixed in 16.5.2). 16.5.3 is the newest release and 7.98 days old when pinned; its release notes carry no security content (KI-23, resolved).
+- **mysql2 3.25.0** override for GHSA-f763-mv98-7rv9 (high; reached only through the Prisma CLI, which pins 3.24.4; this project uses PostgreSQL only, so there was no exposure). `pnpm audit` is clean again (KI-26).
 
 ## [slice-1] — built and verified locally, not yet seen in CI (2026-12-15 to 2026-12-19)
 

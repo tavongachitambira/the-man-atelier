@@ -34,6 +34,11 @@ overrides:
   # GHSA-7589-6fvf-x4pw (ReDoS in Schema.TemplateLiteral, effect <=3.22.0). Pulled in only by @prisma/config
   # (Prisma CLI, development time; no untrusted input). Remove when Prisma bumps its own pin (3.20.0).
   effect: 3.22.5
+  # GHSA-f763-mv98-7rv9 (SQL injection in mysql2 <=3.24.6 under the server's NO_BACKSLASH_ESCAPES mode, published
+  # 2026-12-21). Pulled in only by the Prisma CLI, which pins 3.24.4 (@prisma/client reaches it through `prisma`); this
+  # project uses PostgreSQL only and imports mysql2 nowhere. 3.25.0 is the smallest patched release (2026-11-29).
+  # Remove when Prisma bumps its own pin.
+  mysql2: 3.25.0
 
 # eslint-plugin-import, -jsx-a11y and -react have not yet declared ESLint 10 in their peer ranges, but they run
 # correctly under it (eslint-config-next 16.5 ships them; checked by `pnpm lint` and the lint probe, 2026-12-12).
