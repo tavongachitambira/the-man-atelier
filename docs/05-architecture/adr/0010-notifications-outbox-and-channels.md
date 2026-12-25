@@ -21,3 +21,8 @@ At-least-once delivery with idempotent handlers; small latency (≈ 1 minute) ac
 
 ## What could change this
 Owner demand for WhatsApp as the primary channel (O-17) · volume growth.
+
+## Implementation notes (Slice 2, part 1, 2026-12-25)
+
+- **Table:** `outbox_event` (migration `20261225100000_appointment_request`): `type`, `aggregate_id`, `payload` (a JSON object, by CHECK), `status` (`PENDING`, `PROCESSING`, `DONE`, `FAILED`), `attempts`, `next_attempt_at`, `locked_at`, `dedupe_key` (unique). The poller reads `(status, next_attempt_at)`, which is indexed. Enqueueing is `INSERT ... ON CONFLICT (dedupe_key) DO NOTHING`, so repeating the same effect is a no-op (tested). The `notification` table (per-recipient delivery records) arrives with the sender.
+- **The payload carries identifiers only, and the manage token is minted when the message is sent.** The schema keeps only a token's hash, and an outbox row can be read for as long as it lives, so the raw token must not be in it, nor the guest's name, address or phone. The acknowledgement handler therefore reads the appointment and customer when it runs, mints a manage token (storing its hash) and puts the raw link only in the outgoing message. A retry mints another token; all of a request's tokens expire and are revoked together. The browser's confirmation page uses its own token, minted by the Server Action. Planned: event type `appointment.request.acknowledge`, `dedupe_key` `ack:<appointment id>`. Not built yet: the handler, the transport (Mailpit locally; the provider is still undecided) and the poller.

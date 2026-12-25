@@ -68,6 +68,12 @@ PK = primary key; FK = foreign key; U = unique; CK = check. Enumerations are def
 
 **idempotency_key** — `key`; `scope`; `request_hash`; `result_ref`; `expires_at`. PK `(scope, key)`. **rate_limit_bucket** — `key` PK; `tokens`; `refilled_at`. **webhook_event** — `provider`; `event_id`; `received_at`; `processed_at`. PK `(provider, event_id)`. **job_run** — `job`; `started_at`; `finished_at`; `status`; `details`.
 
+## Implementation notes (Slice 2, part 1, 2026-12-25)
+
+- **Built** (migrations `20261225100000_appointment_request` and `20261225100100_appointment_request_checks`): `customer`, `appointment`, `appointment_service`, `appointment_preference`, `manage_token` and `outbox_event`; the enums `appointment_status` (all nine states) and `outbox_event_status`; the `citext` extension for `customer.email`; and the foreign key from `schedule_entry.appointment_id`. Every CHECK is named `<table>_<what>_check` and is asserted by name in `appointment-request.integration.test.ts`.
+- **Still to come with later slices:** the owner's decision columns on `appointment` (`decided_at`, `decided_by_user_id`, `decision_reason`, the scheduled times, the cancel and reschedule fields), `consultation`, `consent_record`, `reference_image`, `notification`, `rate_limit_bucket`, `audit_event` and the generic `idempotency_key` table. Submission idempotency uses the unique `appointment.idempotency_key` instead.
+- **Choices the design left open:** `appointment.total_duration_minutes` is the booking length, durations plus one buffer per service (BR-BKG-011), because that is the length the availability engine and the later schedule entry use; the design's `reply_by` is the deadline that the requirements call `expires_at`. Child rows of an appointment (`appointment_service`, `appointment_preference`, `manage_token`) are deleted with it (`ON DELETE CASCADE`); every other reference is `RESTRICT`. `manage_token.token_hash` can only hold 64 lower-case hex characters, so a raw token cannot be stored by mistake.
+
 ## R2 — commerce (summary; finalised at R2 start)
 
 **product** — `id`; `slug` U; `category`; `name`; `description`; `ingredients`; `usage`; `hair_type_tags`; `declarations` jsonb (mandatory product information); `is_visible`.

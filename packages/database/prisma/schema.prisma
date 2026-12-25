@@ -1,14 +1,17 @@
-// Schema as of Slice 1 (docs/06-database/database-schema.md): the walking skeleton plus the service
-// catalogue and the availability configuration. Tables arrive with the slice that first needs them, and
+// Schema as of Slice 2, part 1 (docs/06-database/database-schema.md): the walking skeleton, the service
+// catalogue and the availability configuration, plus the guest appointment request (customer, appointment,
+// its service lines, preferred times and manage tokens) and the transactional outbox. Tables arrive with the slice that first needs them, and
 // so do columns (business_profile holds only the scheduling settings so far).
 // Conventions (docs/06-database/database-overview.md §2): snake_case singular tables, UUID primary keys
 // (time-ordered v7), timestamptz instants (UTC), checked enums, constraints in the database.
 //
 // Constructs Prisma cannot model live in custom SQL migrations, not here:
 //   - the exclusion constraint that makes double-booking impossible (ADR-0006),
-//   - the CHECK constraints (schedule_entry, business_profile, service, availability_*).
-// See prisma/migrations/20261212100100_schedule_entry_no_overlap/migration.sql and
-// prisma/migrations/20261215100100_catalogue_and_availability_checks/migration.sql.
+//   - the CHECK constraints (schedule_entry, business_profile, service, availability_*, and the Slice 2 tables),
+//   - the citext extension that the customer e-mail column needs (declared in the first Slice 2 migration).
+// See prisma/migrations/20261212100100_schedule_entry_no_overlap/migration.sql,
+// prisma/migrations/20261215100100_catalogue_and_availability_checks/migration.sql and
+// prisma/migrations/20261225100100_appointment_request_checks/migration.sql.
 
 generator client {
   provider = "prisma-client"
@@ -60,6 +63,7 @@ model Staff {
   scheduleEntries        ScheduleEntry[]
   availabilityRules      AvailabilityRule[]
   availabilityExceptions AvailabilityException[]
+  appointments           Appointment[]
 
   @@map("staff")
 }
@@ -73,14 +77,15 @@ model ScheduleEntry {
   startAt       DateTime            @map("start_at") @db.Timestamptz(6)
   endAt         DateTime            @map("end_at") @db.Timestamptz(6)
   status        ScheduleEntryStatus @default(ACTIVE)
-  /// Slice 0: plain nullable column. The foreign key to appointment(id) arrives with the appointment
-  /// table in Slice 2 (see the migration notes and ADR-0006 implementation notes).
+  /// Foreign key to appointment(id) since Slice 2 (it was a plain column until the table existed; see the
+  /// ADR-0006 implementation notes). RESTRICT: an appointment that holds the calendar cannot be deleted.
   appointmentId String?             @unique @map("appointment_id") @db.Uuid
   reason        String?
   createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  staff Staff @relation(fields: [staffId], references: [id])
+  staff       Staff        @relation(fields: [staffId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([staffId, startAt])
   @@map("schedule_entry")
@@ -141,7 +146,8 @@ model Service {
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  category ServiceCategory @relation(fields: [categoryId], references: [id])
+  category            ServiceCategory      @relation(fields: [categoryId], references: [id])
+  appointmentServices AppointmentService[]
 
   @@index([categoryId, sortOrder])
   @@map("service")
@@ -185,4 +191,159 @@ model AvailabilityException {
 
   @@unique([staffId, localDate, kind, startLocal], map: "availability_exception_staff_local_date_kind_start_key")
   @@map("availability_exception")
+}
+
+enum AppointmentStatus {
+  REQUESTED
+  COUNTER_OFFERED
+  APPROVED
+  REJECTED
+  EXPIRED
+  CANCELLED
+  RESCHEDULED
+  COMPLETED
+  NO_SHOW
+
+  @@map("appointment_status")
+}
+
+enum OutboxEventStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+
+  @@map("outbox_event_status")
+}
+
+/// A person who has asked for an appointment. Minimal by design (BR-DAT-005): name, contact, nothing else.
+/// email is citext, so one address is one customer whatever its letter case (extension in the migration).
+/// phone_e164 holds the normalised international number; the application validates and normalises it.
+model Customer {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  name        String
+  email       String    @unique @db.Citext
+  phoneE164   String    @map("phone_e164")
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz(6)
+  lastSeenAt  DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  /// Set when personal fields were removed or anonymised on request (BR-DAT-004).
+  erasedAt    DateTime? @map("erased_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  appointments Appointment[]
+
+  @@map("customer")
+}
+
+/// A guest's request, and later the approved appointment (ADR-0006). A request does NOT block the calendar
+/// (BR-BKG-001): only the schedule_entry written on approval does, which is why the exclusion constraint
+/// lives on that table. Columns that belong to the owner's decision (decided_*, scheduled_*, cancel and
+/// reschedule fields) arrive with Slice 3.
+/// total_duration_minutes is the booking length: the services' durations plus one buffer each (BR-BKG-011),
+/// the length the availability engine and the later schedule entry use. reply_by is the owner's deadline
+/// (submitted time plus the reply window). version is for optimistic concurrency.
+model Appointment {
+  id                   String            @id @default(uuid(7)) @db.Uuid
+  /// Short human reference shown to the guest and the owner; not a secret and not enough to open a request.
+  publicRef            String            @unique @map("public_ref")
+  customerId           String            @map("customer_id") @db.Uuid
+  staffId              String            @map("staff_id") @db.Uuid
+  status               AppointmentStatus @default(REQUESTED)
+  replyBy              DateTime          @map("reply_by") @db.Timestamptz(6)
+  totalDurationMinutes Int               @map("total_duration_minutes")
+  /// Customer-facing estimate shown at request time (paise); the owner may change it at approval.
+  estimateMinPaise     Int?              @map("estimate_min_paise")
+  estimateMaxPaise     Int?              @map("estimate_max_paise")
+  /// Set when the manage link is first opened: proof that the guest can read the address.
+  contactVerifiedAt    DateTime?         @map("contact_verified_at") @db.Timestamptz(6)
+  /// Chosen by the browser once per rendered form; a retry with the same key returns the same request.
+  idempotencyKey       String            @unique @map("idempotency_key")
+  version              Int               @default(1)
+  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  customer      Customer                @relation(fields: [customerId], references: [id])
+  staff         Staff                   @relation(fields: [staffId], references: [id])
+  services      AppointmentService[]
+  preferences   AppointmentPreference[]
+  manageTokens  ManageToken[]
+  scheduleEntry ScheduleEntry?
+
+  @@index([status, replyBy])
+  @@index([customerId, createdAt])
+  @@map("appointment")
+}
+
+/// One requested service, with the catalogue values copied at request time so that later price or duration
+/// edits never change what the guest was shown. position 1 to 3 (BR-BKG-011).
+model AppointmentService {
+  appointmentId   String           @map("appointment_id") @db.Uuid
+  position        Int              @db.SmallInt
+  serviceId       String           @map("service_id") @db.Uuid
+  name            String
+  priceType       ServicePriceType @map("price_type")
+  priceMinPaise   Int?             @map("price_min_paise")
+  priceMaxPaise   Int?             @map("price_max_paise")
+  durationMinutes Int              @map("duration_minutes")
+  bufferMinutes   Int              @map("buffer_minutes")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  service     Service     @relation(fields: [serviceId], references: [id])
+
+  @@id([appointmentId, position])
+  @@map("appointment_service")
+}
+
+/// The times the guest asked for: rank 1 is the preferred time, ranks 2 and 3 are the alternates (FR-BKG-001).
+model AppointmentPreference {
+  appointmentId String   @map("appointment_id") @db.Uuid
+  rank          Int      @db.SmallInt
+  startAt       DateTime @map("start_at") @db.Timestamptz(6)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@id([appointmentId, rank])
+  @@map("appointment_preference")
+}
+
+/// The credential in a manage link. Only the SHA-256 hash (64 hex characters) is stored, never the token
+/// itself (database-schema.md; a CHECK rejects anything else).
+model ManageToken {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  appointmentId String    @map("appointment_id") @db.Uuid
+  tokenHash     String    @unique @map("token_hash")
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(6)
+  lastUsedAt    DateTime? @map("last_used_at") @db.Timestamptz(6)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@map("manage_token")
+}
+
+/// Transactional outbox (ADR-0010): a side effect is a row written in the same transaction as the change
+/// and delivered later by a polling job. dedupe_key makes enqueueing the same effect twice impossible.
+/// The payload carries identifiers only: personal data and manage tokens are read or minted when the message
+/// is sent, so this table never holds a usable credential or a name.
+model OutboxEvent {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  type          String
+  aggregateId   String            @map("aggregate_id") @db.Uuid
+  payload       Json
+  status        OutboxEventStatus @default(PENDING)
+  attempts      Int               @default(0)
+  nextAttemptAt DateTime          @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  lockedAt      DateTime?         @map("locked_at") @db.Timestamptz(6)
+  dedupeKey     String            @unique @map("dedupe_key")
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, nextAttemptAt])
+  @@map("outbox_event")
 }

@@ -52,6 +52,8 @@ afterAll(async () => {
 beforeEach(async () => {
   // Children before parents (foreign keys are RESTRICT).
   await prisma.scheduleEntry.deleteMany();
+  await prisma.appointment.deleteMany();
+  await prisma.customer.deleteMany();
   await prisma.availabilityException.deleteMany();
   await prisma.availabilityRule.deleteMany();
   await prisma.service.deleteMany();
@@ -324,11 +326,28 @@ describe('getAvailability (TC-BKG-002)', () => {
 
   it('counts only appointments toward the daily cap, by the local date they start', async () => {
     await prisma.businessProfile.update({ where: { id: 1 }, data: { dailyCap: 1 } });
+    // Since Slice 2 an APPOINTMENT entry needs a real appointment (foreign key), so make one.
+    const appointment = await prisma.appointment.create({
+      data: {
+        publicRef: 'CAP-0001',
+        idempotencyKey: randomUUID(),
+        replyBy: new Date('2099-01-01T00:00:00Z'),
+        totalDurationMinutes: 60,
+        staff: { connect: { id: staffId } },
+        customer: {
+          create: {
+            name: 'Cap Guest (test)',
+            email: 'cap-guest@example.test',
+            phoneE164: '+919876500001',
+          },
+        },
+      },
+    });
     await prisma.scheduleEntry.create({
       data: {
         staffId,
         kind: 'APPOINTMENT',
-        appointmentId: randomUUID(),
+        appointmentId: appointment.id,
         startAt: ist(WEDNESDAY, '10:00'),
         endAt: ist(WEDNESDAY, '11:00'),
       },
