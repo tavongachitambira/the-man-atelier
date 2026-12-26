@@ -5,7 +5,7 @@
 **Last updated:** 2026-12-25 · **Branch:** `main` · **Phase:** **Slices 0 and 1 are done; Slice 2 is in progress: parts 1 and 2 (the request schema; the submission use case, server side) are built, parts 3 and 4 are not started** (plan under "Remaining"). The CI workflow is on `main` and passes ([KI-18](docs/12-maintenance/known-issues.md), resolved 2026-12-25): the first run (`17e0c41`) and the next two pushes (`ab32489`, `f86f423`) passed all five jobs, read through GitHub's API, not the log text. Next.js is 16.5.3 (KI-23) and the `mysql2` advisory is overridden (KI-26); `pnpm audit` is clean. **Branch protection is not enabled:** the token has no *Administration* permission, so the ruleset is in `.github/rulesets/main.json` for you to import ([build sequencing](docs/01-product/roadmap.md)).
 
 ## Current state
-- **On `main` (pushed; the remote head was verified after each push):** `f86f423` mysql2 override (KI-26) · `ab32489` Next.js 16.5.3 (KI-23) · `17e0c41` the CI workflow, landed 2026-12-25 · `333ac89` the previous handoff · then the Slice 1 commits `fb6dd07`, `863359b`, `791ff97`, `be34c51`, `42b32f6` · plus the docs commit that carries this file.
+- **On `main` (pushed; the remote head was verified after each push):** `89b3378` Slice 2 part 2 · `935809e` docs · `21a857c` Slice 2 part 1 · `ed7967e` docs · `f86f423` mysql2 override (KI-26) · `ab32489` Next.js 16.5.3 (KI-23) · `17e0c41` the CI workflow, landed 2026-12-25 · `333ac89` the previous handoff · then the Slice 1 commits `fb6dd07`, `863359b`, `791ff97`, `be34c51`, `42b32f6` · plus the docs commit that carries this file.
 - The throwaway `spike/adr-0007-auth` branch was **not** fetched and never merges. The bundle and the patch of the CI commit are no longer needed.
 - ADR-0001–0006, 0011 and 0013 Accepted; ADR-0007 (auth), 0009, 0012 **Needs evaluation** (0007: decide before Slice 3, nothing of Slice 3 was started); 0008 and 0010 Proposed. **Q-070 (build vs buy) has no formal answer: work proceeds on "build, as documented".** ADR-0011 gained implementation notes (the one date library is the platform's `Temporal`).
 
@@ -16,7 +16,7 @@
 | Slice 0: docs-check clean, concurrency test, real commands in environment-setup, HANDOFF and changelog | Met; the Docker steps are still unverified (KI-19) |
 | Slice 1: availability-engine tests pass **in CI** | **Met:** the unit and integration jobs passed on `17e0c41` and `ab32489`. The counts come from the local runs of the same commands: 44 example and 9 property tests (TC-BKG-012) for the engine, 24 integration tests on PostgreSQL for TC-BKG-002 and TC-ADM-013 |
 | Slice 1: docs-check clean, HANDOFF and changelog updated | Met: 111 files, 733 IDs, 0 errors |
-| Slice 2, part 2: submission use case, domain code, shared schema | Built; 288 unit and 224 integration tests pass locally (PostgreSQL 18.7). CI result: see the run for the commit that carries this part |
+| Slice 2, part 2: submission use case, domain code, shared schema | Built; 288 unit and 224 integration tests pass locally (PostgreSQL 18.7). CI passed on `89b3378` (run 51920367880) |
 | Slice 2, part 1: schema, migrations, constraint tests | Built; 88 new tests pass locally on PostgreSQL 18.7. CI passed on `21a857c` (run 51844505458), including `prisma migrate deploy` and the drift check |
 
 ## Completed in the 2026-12-25 session
@@ -102,4 +102,4 @@ Claude Code on a normal machine avoids all of this.
 Q-001, Q-002, Q-003, Q-006, Q-007, Q-070, Q-010, Q-011, Q-012, Q-014, Q-015, Q-020, Q-021, Q-022, Q-025, Q-041, Q-042, Q-052, Q-060.
 
 ## Repository / push status
-Three commits were pushed on 2026-12-25 (`17e0c41` CI, `ab32489` Next.js 16.5.3, `f86f423` mysql2 override) and the remote head matched the local head after each (`git ls-remote origin refs/heads/main`). The docs commit that carries this file follows them. **Do not assume a push happened without checking:** `git fetch && git status -sb`, then compare `git log origin/main -1`.
+Every push so far (the CI workflow, Next.js 16.5.3, the mysql2 override, the docs, and Slice 2 parts 1 and 2) was checked against the remote head with `git ls-remote origin refs/heads/main`, and the CI run of each passed. The docs commit that carries this file follows them. **Do not assume a push happened without checking:** `git fetch && git status -sb`, then compare `git log origin/main -1`.
