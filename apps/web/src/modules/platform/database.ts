@@ -1,6 +1,9 @@
 import 'server-only';
-import { createPrismaClient, type PrismaClient } from '@repo/database';
+import { createPrismaClient, type Prisma, type PrismaClient } from '@repo/database';
 import { getServerEnv } from './env';
+
+/** A database handle: the pooled client, or the client a transaction callback receives. */
+export type DbClient = PrismaClient | Prisma.TransactionClient;
 
 // One pooled client per server process. The global survives dev-server hot reloads.
 // Only data layers (and platform itself) may call this; UI code importing it is a lint error.

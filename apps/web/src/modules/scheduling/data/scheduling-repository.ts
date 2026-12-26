@@ -12,22 +12,27 @@ export interface SchedulingSetup {
   readonly config: AvailabilityConfig;
 }
 
+/** The stylist whose calendar is offered (R1 has one active stylist; the oldest if there were ever more). */
+export async function loadBookableStaffId(db: PrismaClient): Promise<string | null> {
+  const staff = await db.staff.findFirst({
+    where: { isActive: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { id: true },
+  });
+  return staff?.id ?? null;
+}
+
 /**
- * The stylist whose calendar is offered (R1 has one active stylist; the oldest if there were ever more) and
- * the scheduling settings. Null when either is missing: nothing is invented to fill the gap.
+ * The stylist whose calendar is offered and the scheduling settings. Null when either is missing: nothing is invented to fill the gap.
  */
 export async function loadSchedulingSetup(db: PrismaClient): Promise<SchedulingSetup | null> {
-  const [staff, profile] = await Promise.all([
-    db.staff.findFirst({
-      where: { isActive: true },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      select: { id: true },
-    }),
+  const [staffId, profile] = await Promise.all([
+    loadBookableStaffId(db),
     db.businessProfile.findUnique({ where: { id: 1 } }),
   ]);
-  if (!staff || !profile) return null;
+  if (!staffId || !profile) return null;
   return {
-    staffId: staff.id,
+    staffId,
     config: {
       timeZone: profile.timezone,
       minNoticeMinutes: profile.minNoticeMinutes,
