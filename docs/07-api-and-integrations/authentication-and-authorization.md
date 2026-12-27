@@ -53,3 +53,8 @@ Rate limits per IP/contact/token; bot challenge on public forms; caps on open re
 ## 7. Accessibility of authentication
 
 No cognitive tests; paste allowed; passkeys reduce memory load; timeouts explained and extendable ([accessibility](../04-design/accessibility-guidelines.md)).
+
+## Implementation notes (Slice 2, part 3, 2026-12-26)
+
+- **Manage link use case.** `getManagedAppointment(token)` in the `booking` module hashes the token, finds the row and returns the request (reference, status, times, services, estimate; no identifiers and no contact details). A malformed, unknown, expired or revoked token gets one identical `not-found` answer and changes nothing. A working token records `last_used_at`, and the first open of a request sets `contact_verified_at` (BR-BKG-005) by a conditional update, so it happens once. Because it changes state it must run from a `POST` (a Server Action), never while rendering a `GET`.
+- **Rate limits.** `consumeRateLimit` in `platform` is a token bucket in PostgreSQL (one atomic refill-and-spend per call; a refusal spends nothing). The booking limits are in `RATE_LIMIT_RULES` (per IP and per contact for submission, per IP and per token for the link): engineering defaults, not business facts. **Not enforced yet:** the Server Actions that apply them are not built.

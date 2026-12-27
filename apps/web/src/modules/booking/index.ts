@@ -11,6 +11,14 @@ export type {
   SubmitRequestResult,
   SubmittedRequest,
 } from './application/submit-request';
+export { getManagedAppointment } from './application/manage-link';
+export type {
+  ManageLinkDeps,
+  ManagedAppointment,
+  ManagedAppointmentResult,
+} from './application/manage-link';
+export { RATE_LIMIT_RULES, rateLimitKey } from './application/rate-limits';
+export type { RateLimitName } from './application/rate-limits';
 export { hashManageToken } from './application/manage-token';
 export { looksLikeManageToken } from './domain/token';
 export { canTransition, nextStatuses } from './domain/status';

@@ -23,6 +23,7 @@ import { PUBLIC_REF_BYTES, publicRefFromBytes } from '../domain/reference';
 import { hasReachedOpenRequestCap, manageTokenExpiryMs, replyDeadlineMs } from '../domain/rules';
 import type { AppointmentStatus } from '../domain/status';
 import { mintManageToken, systemRandomBytes, type RandomBytes } from './manage-token';
+import { hashRequest } from './request-hash';
 
 // Use case: a guest asks for an appointment (FR-BKG-001 to FR-BKG-004, FR-BKG-006). It stores a request that
 // waits for the owner, never touches the calendar (BR-BKG-001), and queues the acknowledgement e-mail in the
@@ -82,6 +83,8 @@ export type SubmitRequestResult =
       readonly manageToken: string | null;
     }
   | { readonly status: 'invalid'; readonly issues: readonly FieldIssue[] }
+  /** The idempotency key was used before with a different form (api-conventions.md: 422). */
+  | { readonly status: 'idempotency-conflict' }
   | {
       readonly status: 'services-unavailable';
       readonly reason: 'none' | 'too-many' | 'unknown';
@@ -176,16 +179,20 @@ function toSubmitted(stored: StoredRequest): SubmittedRequest {
  */
 async function replay(
   existing: StoredRequest,
-  email: string,
+  identity: { readonly email: string; readonly requestHash: string },
   deps: SubmitRequestDeps,
   nowMs: number,
 ): Promise<SubmitRequestResult> {
-  if (existing.customerEmail !== email) {
+  if (existing.customerEmail !== identity.email) {
     log('warn', 'booking.idempotency_key_reused');
     return {
       status: 'invalid',
       issues: [{ field: 'idempotencyKey', message: 'Reload the page and try again' }],
     };
+  }
+  if (existing.requestHash !== identity.requestHash) {
+    log('info', 'booking.idempotency_conflict', { appointmentId: existing.id });
+    return { status: 'idempotency-conflict' };
   }
   const expiresAtMs = manageTokenExpiryMs(
     existing.preferredStartsMs,
@@ -214,9 +221,10 @@ export async function submitAppointmentRequest(
   if (!parsed.success) return { status: 'invalid', issues: toIssues(parsed.error) };
   const request = parsed.data;
   const nowMs = deps.now();
+  const identity = { email: request.email, requestHash: hashRequest(request) };
 
   const earlier = await findRequestByIdempotencyKey(deps.db, request.idempotencyKey);
-  if (earlier) return replay(earlier, request.email, deps, nowMs);
+  if (earlier) return replay(earlier, identity, deps, nowMs);
 
   const lookup = await findBookableServices(request.serviceSlugs, { db: deps.db });
   if (!lookup.ok) return { status: 'services-unavailable', reason: lookup.reason };
@@ -264,6 +272,7 @@ export async function submitAppointmentRequest(
         const created = await insertRequest(tx, {
           publicRef,
           idempotencyKey: request.idempotencyKey,
+          requestHash: identity.requestHash,
           customerId,
           staffId,
           createdAt: new Date(nowMs),
@@ -315,12 +324,11 @@ export async function submitAppointmentRequest(
         log('info', 'booking.request_refused', { reason: 'open-request-limit' });
         return { status: 'request-limit-reached' };
       }
-      if (error instanceof DuplicateRequest)
-        return replay(error.existing, request.email, deps, nowMs);
+      if (error instanceof DuplicateRequest) return replay(error.existing, identity, deps, nowMs);
       if (!isUniqueViolation(error)) throw error;
       // A unique violation is the same form arriving twice at once, or this public reference already taken.
       const raced = await findRequestByIdempotencyKey(deps.db, request.idempotencyKey);
-      if (raced) return replay(raced, request.email, deps, nowMs);
+      if (raced) return replay(raced, identity, deps, nowMs);
     }
   }
   throw new Error('Could not allocate a unique public reference');

@@ -331,6 +331,7 @@ describe('getAvailability (TC-BKG-002)', () => {
       data: {
         publicRef: 'CAP-0001',
         idempotencyKey: randomUUID(),
+        requestHash: 'a'.repeat(64),
         replyBy: new Date('2099-01-01T00:00:00Z'),
         totalDurationMinutes: 60,
         staff: { connect: { id: staffId } },

@@ -7,3 +7,5 @@ export { checkReadiness } from './readiness';
 // For data layers of modules. UI code (src/app, src/components) must never import this: lint-enforced.
 export { getDatabase } from './database';
 export type { DbClient } from './database';
+export { consumeRateLimit } from './rate-limit';
+export type { RateLimitDecision, RateLimitRule } from './rate-limit';

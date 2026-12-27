@@ -9,6 +9,8 @@ export interface StoredRequest {
   readonly status: AppointmentStatus;
   /** Lower-case. */
   readonly customerEmail: string;
+  /** SHA-256 of the form that made the request. */
+  readonly requestHash: string;
   readonly replyByMs: number;
   readonly totalDurationMinutes: number;
   readonly estimateMinPaise: number | null;
@@ -27,6 +29,7 @@ export async function findRequestByIdempotencyKey(
       id: true,
       publicRef: true,
       status: true,
+      requestHash: true,
       replyBy: true,
       totalDurationMinutes: true,
       estimateMinPaise: true,
@@ -41,6 +44,7 @@ export async function findRequestByIdempotencyKey(
     publicRef: row.publicRef,
     status: row.status,
     customerEmail: row.customer.email.toLowerCase(),
+    requestHash: row.requestHash,
     replyByMs: row.replyBy.getTime(),
     totalDurationMinutes: row.totalDurationMinutes,
     estimateMinPaise: row.estimateMinPaise,
@@ -78,6 +82,7 @@ export interface ServiceLine {
 export interface NewRequest {
   readonly publicRef: string;
   readonly idempotencyKey: string;
+  readonly requestHash: string;
   readonly customerId: string;
   readonly staffId: string;
   readonly createdAt: Date;
@@ -102,6 +107,7 @@ export async function insertRequest(
     data: {
       publicRef: request.publicRef,
       idempotencyKey: request.idempotencyKey,
+      requestHash: request.requestHash,
       replyBy: request.replyBy,
       totalDurationMinutes: request.totalDurationMinutes,
       estimateMinPaise: request.estimateMinPaise,

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -70,6 +70,7 @@ async function newAppointment(
     reply_by: FAR_FUTURE,
     total_duration_minutes: 60,
     idempotency_key: `key-${randomUUID()}`,
+    request_hash: 'f'.repeat(64),
     ...over,
   });
   return id;
@@ -181,6 +182,9 @@ describe('constraints and indexes exist under their documented names', () => {
     'appointment_estimate_check',
     'appointment_reply_by_check',
     'appointment_version_check',
+    'appointment_request_hash_check',
+    'rate_limit_bucket_key_check',
+    'rate_limit_bucket_tokens_check',
     'appointment_service_position_check',
     'appointment_service_name_check',
     'appointment_service_duration_check',
@@ -211,6 +215,7 @@ describe('constraints and indexes exist under their documented names', () => {
     'manage_token_appointment_id_idx',
     'outbox_event_dedupe_key_key',
     'outbox_event_status_next_attempt_at_idx',
+    'rate_limit_bucket_refilled_at_idx',
   ];
 
   it('has every constraint', async () => {
@@ -676,6 +681,73 @@ describe('schedule_entry.appointment_id (the foreign key that Slice 0 left open)
   });
 });
 
+describe('appointment.request_hash (the fingerprint of the form)', () => {
+  it.each([
+    ['63 characters', 'a'.repeat(63)],
+    ['65 characters', 'a'.repeat(65)],
+    ['upper-case hex', 'A'.repeat(64)],
+    ['non-hex characters', `${'a'.repeat(63)}g`],
+    ['an e-mail address', 'asha@example.test'],
+    ['empty', ''],
+  ])('rejects %s', async (_label, request_hash) => {
+    await expect(newAppointment(await newCustomer(), { request_hash })).rejects.toMatchObject({
+      code: CHECK_VIOLATION,
+      constraint: 'appointment_request_hash_check',
+    });
+  });
+
+  it('accepts a SHA-256 in lower-case hex, the same for different requests', async () => {
+    const hash = createHash('sha256').update('a form').digest('hex');
+    await expect(newAppointment(await newCustomer(), { request_hash: hash })).resolves.toEqual(
+      expect.any(String),
+    );
+    await expect(newAppointment(await newCustomer(), { request_hash: hash })).resolves.toEqual(
+      expect.any(String),
+    );
+  });
+});
+
+describe('rate_limit_bucket', () => {
+  const bucket = (over: Record<string, unknown> = {}) => {
+    counter += 1;
+    return { key: `test:bucket:${counter}`, tokens: 3, refilled_at: FAR_FUTURE, ...over };
+  };
+
+  it.each([0, 0.25, 3, 1e9])('accepts %s tokens, fractions included', async (tokens) => {
+    await expect(insert('rate_limit_bucket', bucket({ tokens }))).resolves.toBeDefined();
+  });
+
+  it.each([
+    ['a negative count', -0.001],
+    ['NaN', Number.NaN],
+    ['Infinity', Number.POSITIVE_INFINITY],
+  ])('rejects %s', async (_label, tokens) => {
+    await expect(insert('rate_limit_bucket', bucket({ tokens }))).rejects.toMatchObject({
+      code: CHECK_VIOLATION,
+      constraint: 'rate_limit_bucket_tokens_check',
+    });
+  });
+
+  it.each([
+    ['a blank key', '  '],
+    ['a 201-character key', 'k'.repeat(201)],
+  ])('rejects %s', async (_label, key) => {
+    await expect(insert('rate_limit_bucket', bucket({ key }))).rejects.toMatchObject({
+      code: CHECK_VIOLATION,
+      constraint: 'rate_limit_bucket_key_check',
+    });
+  });
+
+  it('has one bucket per key', async () => {
+    const row = bucket();
+    await insert('rate_limit_bucket', row);
+    await expect(insert('rate_limit_bucket', row)).rejects.toMatchObject({
+      code: UNIQUE_VIOLATION,
+      constraint: 'rate_limit_bucket_pkey',
+    });
+  });
+});
+
 describe('the whole request through the Prisma client', () => {
   it('writes and reads back a request with three services, three times and a token, and cascades on delete', async () => {
     counter += 1;
@@ -683,6 +755,7 @@ describe('the whole request through the Prisma client', () => {
       data: {
         publicRef: `PRIS-${counter}`,
         idempotencyKey: `prisma-${randomUUID()}`,
+        requestHash: 'f'.repeat(64),
         replyBy: FAR_FUTURE,
         totalDurationMinutes: 180,
         estimateMinPaise: 150_000,

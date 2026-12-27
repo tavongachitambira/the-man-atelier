@@ -8,6 +8,19 @@ import {
   type SubmitRequestDeps,
   type SubmitRequestResult,
 } from '@/modules/booking';
+import {
+  DAY,
+  HOUR,
+  NOW,
+  THU_10,
+  THU_14,
+  WED_10,
+  WED_11,
+  WED_14,
+  WED_1430,
+  ist,
+  resetBookingFixtures,
+} from './support/booking-fixtures';
 
 // TC-BKG-001 (a valid request is stored as REQUESTED with its reply deadline and queues the acknowledgement),
 // TC-BKG-005 (the open-request cap), TC-NTF-001 (an effect is queued once), and the guards around them: a
@@ -19,21 +32,6 @@ let db: TestDatabase;
 let prisma: PrismaClient;
 let staffId: string;
 
-/** Tuesday 2026-12-15, 10:00 in India. */
-const NOW = Date.UTC(2026, 11, 15, 4, 30);
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-
-const ist = (date: string, hhmm: string): number => {
-  const [h = 0, m = 0] = hhmm.split(':').map(Number);
-  return Date.parse(`${date}T00:00:00Z`) + (h * 60 + m - 330) * 60_000;
-};
-const WED_10 = ist('2026-12-16', '10:00');
-const WED_11 = ist('2026-12-16', '11:00');
-const WED_14 = ist('2026-12-16', '14:00');
-const WED_1430 = ist('2026-12-16', '14:30');
-const THU_10 = ist('2026-12-17', '10:00');
-const THU_14 = ist('2026-12-17', '14:00');
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 /** The same sequence every run, a different value on every call, never constant, never above 199. */
@@ -108,8 +106,6 @@ const NOTHING = {
   entries: 0,
 };
 
-const timeOfDay = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00.000Z`);
-
 beforeAll(async () => {
   db = await createTestDatabase();
   prisma = createPrismaClient({ connectionString: db.url });
@@ -121,82 +117,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  // Children before parents (foreign keys are RESTRICT, except the appointment's own rows).
-  await prisma.scheduleEntry.deleteMany();
-  await prisma.outboxEvent.deleteMany();
-  await prisma.appointment.deleteMany();
-  await prisma.customer.deleteMany();
-  await prisma.availabilityException.deleteMany();
-  await prisma.availabilityRule.deleteMany();
-  await prisma.service.deleteMany();
-  await prisma.serviceCategory.deleteMany();
-  await prisma.businessProfile.deleteMany();
-  await prisma.staff.deleteMany();
-  staffId = (await prisma.staff.create({ data: { displayName: 'Stylist (test)' } })).id;
-  await prisma.businessProfile.create({
-    data: {
-      id: 1,
-      minNoticeMinutes: 120,
-      bookingHorizonDays: 14,
-      slotGranularityMinutes: 30,
-      dailyCap: null,
-    },
-  });
-  await prisma.availabilityRule.createMany({
-    data: [2, 3, 4, 5, 6].flatMap((weekday) => [
-      { staffId, weekday, startLocal: timeOfDay('10:00'), endLocal: timeOfDay('13:00') },
-      { staffId, weekday, startLocal: timeOfDay('14:00'), endLocal: timeOfDay('18:00') },
-    ]),
-  });
-  const category = await prisma.serviceCategory.create({
-    data: { slug: 'cat-a', name: 'Category A (test)' },
-  });
-  const base = { categoryId: category.id, summary: 'Summary (test)' };
-  await prisma.service.createMany({
-    data: [
-      {
-        ...base,
-        slug: 'svc-a',
-        name: 'Service A (test)',
-        priceType: 'FIXED',
-        priceMinPaise: 100_000,
-        priceMaxPaise: 100_000,
-        durationMinutes: 60,
-        bufferMinutes: 0,
-        sortOrder: 10,
-      },
-      {
-        ...base,
-        slug: 'svc-b',
-        name: 'Service B (test)',
-        priceType: 'FROM',
-        priceMinPaise: 150_000,
-        durationMinutes: 90,
-        bufferMinutes: 15,
-        sortOrder: 20,
-      },
-      {
-        ...base,
-        slug: 'svc-c',
-        name: 'Service C (test)',
-        priceType: 'CONSULTATION',
-        durationMinutes: 30,
-        bufferMinutes: 0,
-        sortOrder: 30,
-      },
-      {
-        ...base,
-        slug: 'svc-d',
-        name: 'Service D (test)',
-        priceType: 'RANGE',
-        priceMinPaise: 20_000,
-        priceMaxPaise: 30_000,
-        durationMinutes: 45,
-        bufferMinutes: 15,
-        sortOrder: 40,
-      },
-    ],
-  });
+  ({ staffId } = await resetBookingFixtures(prisma));
 });
 
 describe('a valid request', () => {
@@ -405,6 +326,39 @@ describe('the same form submitted again (idempotency)', () => {
       issues: [{ field: 'idempotencyKey', message: 'Reload the page and try again' }],
     });
     expect(await counts()).toMatchObject({ customers: 1, appointments: 1, tokens: 1 });
+  });
+});
+
+describe('the same idempotency key with a different form (api-conventions.md: 422)', () => {
+  it.each([
+    ['a different time', { preferredStarts: [WED_11] }],
+    ['a different service', { serviceSlugs: ['svc-c'] }],
+    ['the services in another order', { serviceSlugs: ['svc-a', 'svc-c'] }],
+    ['a corrected phone number', { phone: '98765 43211' }],
+    ['a corrected name', { name: 'Asha R.' }],
+  ])('is a conflict, not a replay, when the form has %s', async (_label, change) => {
+    const key = `form-${randomUUID()}`;
+    created(await submit({ idempotencyKey: key, serviceSlugs: ['svc-c', 'svc-a'] }));
+    const before = await counts();
+    const result = await submit({
+      idempotencyKey: key,
+      serviceSlugs: ['svc-c', 'svc-a'],
+      ...change,
+    });
+    expect(result).toEqual({ status: 'idempotency-conflict' });
+    expect(await counts()).toEqual(before);
+  });
+
+  it('is still a replay when the form is the same but typed differently (spacing and case are normalised)', async () => {
+    const key = `form-${randomUUID()}`;
+    created(await submit({ idempotencyKey: key }));
+    const again = await submit({
+      idempotencyKey: key,
+      name: '  Asha Rao ',
+      email: 'ASHA@example.test',
+      phone: '+91 98765-43210',
+    });
+    expect(again.status).toBe('replayed');
   });
 });
 

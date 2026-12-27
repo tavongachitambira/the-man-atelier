@@ -1,6 +1,6 @@
-// Schema as of Slice 2, part 1 (docs/06-database/database-schema.md): the walking skeleton, the service
+// Schema as of Slice 2, part 3a (docs/06-database/database-schema.md): the walking skeleton, the service
 // catalogue and the availability configuration, plus the guest appointment request (customer, appointment,
-// its service lines, preferred times and manage tokens) and the transactional outbox. Tables arrive with the slice that first needs them, and
+// its service lines, preferred times and manage tokens), the transactional outbox and the rate-limit buckets. Tables arrive with the slice that first needs them, and
 // so do columns (business_profile holds only the scheduling settings so far).
 // Conventions (docs/06-database/database-overview.md §2): snake_case singular tables, UUID primary keys
 // (time-ordered v7), timestamptz instants (UTC), checked enums, constraints in the database.
@@ -11,7 +11,8 @@
 //   - the citext extension that the customer e-mail column needs (declared in the first Slice 2 migration).
 // See prisma/migrations/20261212100100_schedule_entry_no_overlap/migration.sql,
 // prisma/migrations/20261215100100_catalogue_and_availability_checks/migration.sql and
-// prisma/migrations/20261225100100_appointment_request_checks/migration.sql.
+// prisma/migrations/20261225100100_appointment_request_checks/migration.sql and
+// prisma/migrations/20261226100100_request_hash_and_rate_limit_checks/migration.sql.
 
 generator client {
   provider = "prisma-client"
@@ -259,6 +260,9 @@ model Appointment {
   contactVerifiedAt    DateTime?         @map("contact_verified_at") @db.Timestamptz(6)
   /// Chosen by the browser once per rendered form; a retry with the same key returns the same request.
   idempotencyKey       String            @unique @map("idempotency_key")
+  /// SHA-256 (hex) of the normalised form that made the request: the same key with a different payload is a
+  /// conflict, not a replay (api-conventions.md, idempotency).
+  requestHash          String            @map("request_hash")
   version              Int               @default(1)
   createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -346,4 +350,16 @@ model OutboxEvent {
 
   @@index([status, nextAttemptAt])
   @@map("outbox_event")
+}
+
+/// Token buckets for rate limiting (database-schema.md, platform; FR-BKG-007). key names the limit and the
+/// subject, hashed so that it holds no address. tokens refill over time up to the rule's capacity; the refill
+/// is computed from refilled_at when the bucket is used. Old buckets are deleted by a job (Slice 4).
+model RateLimitBucket {
+  key        String   @id
+  tokens     Float
+  refilledAt DateTime @map("refilled_at") @db.Timestamptz(6)
+
+  @@index([refilledAt])
+  @@map("rate_limit_bucket")
 }
