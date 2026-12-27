@@ -37,6 +37,7 @@
 | `FEATURE_FLAGS` or per-flag vars | server | no | R1 | Ship R2/R3 code dark |
 | `PAYMENT_KEY_ID`, `PAYMENT_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET` | server | **yes** | R2 | Gateway ([ADR-0008](../05-architecture/adr/0008-payments-razorpay-and-phasing.md)); separate test/live sets |
 | `RATE_LIMIT_*` | server | no | R1 | Limits and windows |
+| `REPLY_WINDOW_HOURS` | server | no | R1 | Hours the owner has to answer a request (BR-BKG-004, Q-020), 1 to 336. Required outside local: without it booking requests are refused as unavailable. Local default 24 is a DEV DEFAULT, not a business fact |
 
 ## 3. Handling
 

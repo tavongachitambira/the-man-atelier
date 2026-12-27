@@ -12,6 +12,15 @@ export interface SchedulingSetup {
   readonly config: AvailabilityConfig;
 }
 
+/** The business time zone from the settings, or null before they exist. */
+export async function loadBusinessTimeZone(db: PrismaClient): Promise<string | null> {
+  const profile = await db.businessProfile.findUnique({
+    where: { id: 1 },
+    select: { timezone: true },
+  });
+  return profile?.timezone ?? null;
+}
+
 /** The stylist whose calendar is offered (R1 has one active stylist; the oldest if there were ever more). */
 export async function loadBookableStaffId(db: PrismaClient): Promise<string | null> {
   const staff = await db.staff.findFirst({

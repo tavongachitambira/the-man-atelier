@@ -8,4 +8,6 @@ export { checkReadiness } from './readiness';
 export { getDatabase } from './database';
 export type { DbClient } from './database';
 export { consumeRateLimit } from './rate-limit';
+export { clientIpFrom } from './client-ip';
+export { DEV_DEFAULT_REPLY_WINDOW_HOURS, replyWindowHours } from './env';
 export type { RateLimitDecision, RateLimitRule } from './rate-limit';

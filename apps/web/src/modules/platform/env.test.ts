@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { EnvValidationError, parseServerEnv } from './env';
+import {
+  DEV_DEFAULT_REPLY_WINDOW_HOURS,
+  EnvValidationError,
+  parseServerEnv,
+  replyWindowHours,
+} from './env';
 
 const valid = {
   APP_ENV: 'local',
@@ -55,5 +60,30 @@ describe('parseServerEnv', () => {
       expect((error as EnvValidationError).message).not.toContain('hunter2');
       expect((error as EnvValidationError).message).not.toContain('s3cret');
     }
+  });
+});
+
+describe('REPLY_WINDOW_HOURS (Q-020, an owner decision)', () => {
+  it('is optional, and an empty value means not set', () => {
+    expect(parseServerEnv(valid).REPLY_WINDOW_HOURS).toBeUndefined();
+    expect(parseServerEnv({ ...valid, REPLY_WINDOW_HOURS: '' }).REPLY_WINDOW_HOURS).toBeUndefined();
+  });
+
+  it('is a whole number of hours from 1 to 336', () => {
+    expect(parseServerEnv({ ...valid, REPLY_WINDOW_HOURS: '48' }).REPLY_WINDOW_HOURS).toBe(48);
+    for (const bad of ['0', '-1', '1.5', '337', 'two days']) {
+      expect(() => parseServerEnv({ ...valid, REPLY_WINDOW_HOURS: bad })).toThrow(
+        EnvValidationError,
+      );
+    }
+  });
+
+  it('falls back to the DEV DEFAULT only in local development', () => {
+    expect(DEV_DEFAULT_REPLY_WINDOW_HOURS).toBe(24);
+    expect(replyWindowHours({ APP_ENV: 'local' })).toBe(24);
+    expect(replyWindowHours({ APP_ENV: 'preview' })).toBeNull();
+    expect(replyWindowHours({ APP_ENV: 'production' })).toBeNull();
+    expect(replyWindowHours({ APP_ENV: 'production', REPLY_WINDOW_HOURS: 12 })).toBe(12);
+    expect(replyWindowHours({ APP_ENV: 'local', REPLY_WINDOW_HOURS: 12 })).toBe(12);
   });
 });

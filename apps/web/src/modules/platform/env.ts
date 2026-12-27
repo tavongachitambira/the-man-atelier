@@ -19,6 +19,11 @@ export const serverEnvSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     /** Deployment environment name. Required: a missing value must never silently mean "local". */
     APP_ENV: z.enum(['local', 'preview', 'production']),
+    /** Hours the owner has to answer a request (BR-BKG-004, Q-020). Empty means not set. */
+    REPLY_WINDOW_HOURS: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().max(336).optional(),
+    ),
     /** Canonical origin, used in emails and redirects. */
     APP_URL: z.url({ protocol: /^https?$/ }),
     /** App-role connection (DML only in deployed environments). */
@@ -58,4 +63,19 @@ let cached: ServerEnv | undefined;
 export function getServerEnv(): ServerEnv {
   cached ??= parseServerEnv(process.env);
   return cached;
+}
+
+/** DEV DEFAULT, not a business fact: used only when APP_ENV is local and no window is set (Q-020). */
+export const DEV_DEFAULT_REPLY_WINDOW_HOURS = 24;
+
+/**
+ * The owner's reply window in hours, or null if it has not been decided for this environment. Outside local
+ * development it must be set, so that no guest is ever promised an answer within a made-up time: without it
+ * booking requests are refused as unavailable, and the rest of the site keeps working.
+ */
+export function replyWindowHours(
+  env: Pick<ServerEnv, 'APP_ENV' | 'REPLY_WINDOW_HOURS'> = getServerEnv(),
+): number | null {
+  if (env.REPLY_WINDOW_HOURS !== undefined) return env.REPLY_WINDOW_HOURS;
+  return env.APP_ENV === 'local' ? DEV_DEFAULT_REPLY_WINDOW_HOURS : null;
 }

@@ -25,3 +25,7 @@
 | Security headers | Per [frontend architecture §11](../05-architecture/frontend-architecture.md) |
 | Webhooks | Per [integration architecture §3](../05-architecture/integration-architecture.md): signature on raw body, dedupe by event id, 2xx fast |
 | Deprecation | Announce, support both for a defined period, remove in the next major version |
+
+## Implementation notes (Slice 2, part 3b, 2026-12-27)
+
+A Server Action returns `{ ok: true, data }` or `{ ok: false, code, message, … }` (`src/lib/action-result.ts`). Codes in use: `RATE_LIMITED` (429, with `retryAfterSeconds`), `VALIDATION` (400, with `fieldErrors`), `UNPROCESSABLE` (422, with `reason`: `slot-unavailable` with `unavailableIndexes`, `request-limit-reached`, `services-unavailable`, `idempotency-conflict`), `UNAVAILABLE` (503) and `NOT_FOUND` (404). The handlers in `booking` return codes and facts; the words are in the message catalogue. Unexpected errors are not caught into a result: the error boundary shows them.

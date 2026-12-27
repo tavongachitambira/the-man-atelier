@@ -105,7 +105,7 @@ class DuplicateRequest extends Error {
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
-function toIssues(error: ZodError): FieldIssue[] {
+export function toIssues(error: ZodError): FieldIssue[] {
   const seen = new Set<string>();
   const issues: FieldIssue[] = [];
   for (const issue of error.issues) {

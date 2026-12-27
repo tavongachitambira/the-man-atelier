@@ -11,6 +11,19 @@ export type {
   SubmitRequestResult,
   SubmittedRequest,
 } from './application/submit-request';
+export {
+  createGuestDeps,
+  handleOpenManageLink,
+  handleSubmitRequest,
+} from './application/guest-operations';
+export type {
+  GuestDeps,
+  GuestFailure,
+  GuestOutcome,
+  ManageData,
+  RequestContext,
+  SubmitData,
+} from './application/guest-operations';
 export { getManagedAppointment } from './application/manage-link';
 export type {
   ManageLinkDeps,
