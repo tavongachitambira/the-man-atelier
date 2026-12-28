@@ -30,6 +30,8 @@ docker compose up -d                   # PostgreSQL 18 + Mailpit (not yet verifi
 pnpm db:generate                       # Prisma client (Turborepo also runs it before lint, typecheck, test, build)
 pnpm db:migrate && pnpm db:seed        # apply migrations; insert one clearly fake staff row
 pnpm dev                               # http://localhost:3000
+# send queued e-mail (needs CRON_SECRET in .env.local); it appears in Mailpit at http://localhost:8025
+curl -X POST http://localhost:3000/api/jobs/outbox -H "Authorization: Bearer $CRON_SECRET"
 ```
 
 Smoke check: `curl localhost:3000/api/health` returns `{"status":"ok"}`; `curl localhost:3000/api/health/ready` returns 200 when the database is reachable and 503 when it is not.
@@ -89,4 +91,4 @@ Never use production credentials or data locally · `.env*` files are git-ignore
 | `ERR_PNPM_NO_MATCHING_VERSION` for a version that exists | It is younger than 7 days; wait, or add an exclusion with a reason |
 | Prisma cannot download `schema-engine` | The network blocks `binaries.prisma.sh` (section 6) |
 | Integration tests: `DATABASE_URL is required` / permission denied to create database | Set `DATABASE_URL` and use a role with `CREATEDB` (the compose role is a superuser) |
-| Email not arriving | Check Mailpit and, once it exists, the outbox job log |
+| Email not arriving | Is `CRON_SECRET` set and did the job run (`/api/jobs/outbox`)? Check Mailpit; a `FAILED` row in `outbox_event` means eight attempts failed |

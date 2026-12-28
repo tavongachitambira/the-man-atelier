@@ -156,3 +156,40 @@ export async function insertManageToken(
     data: { ...token, updatedAt: token.createdAt },
   });
 }
+
+/** What the acknowledgement needs: read when the message is sent, never copied into the outbox. */
+export async function findRequestForNotification(db: DbClient, appointmentId: string) {
+  const row = await db.appointment.findUnique({
+    where: { id: appointmentId },
+    select: {
+      id: true,
+      publicRef: true,
+      status: true,
+      replyBy: true,
+      totalDurationMinutes: true,
+      estimateMinPaise: true,
+      estimateMaxPaise: true,
+      customer: { select: { email: true, erasedAt: true } },
+      services: {
+        select: {
+          name: true,
+          priceType: true,
+          priceMinPaise: true,
+          priceMaxPaise: true,
+          durationMinutes: true,
+        },
+        orderBy: { position: 'asc' },
+      },
+      preferences: { select: { startAt: true }, orderBy: { rank: 'asc' } },
+    },
+  });
+  if (!row) return null;
+  const { customer, preferences, replyBy, ...request } = row;
+  return {
+    ...request,
+    customerEmail: customer.email,
+    customerErased: customer.erasedAt !== null,
+    replyByMs: replyBy.getTime(),
+    preferredStartsMs: preferences.map((preference) => preference.startAt.getTime()),
+  };
+}

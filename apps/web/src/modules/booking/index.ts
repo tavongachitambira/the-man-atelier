@@ -36,3 +36,7 @@ export { hashManageToken } from './application/manage-token';
 export { looksLikeManageToken } from './domain/token';
 export { canTransition, nextStatuses } from './domain/status';
 export type { AppointmentStatus } from './domain/status';
+export { createAcknowledgementHandler } from './application/acknowledgement';
+export type { AcknowledgementDeps } from './application/acknowledgement';
+export { estimateText } from './application/estimate-text';
+export { drainBookingOutbox } from './application/outbox-job';

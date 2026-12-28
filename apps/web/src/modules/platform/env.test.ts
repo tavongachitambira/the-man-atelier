@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEV_DEFAULT_REPLY_WINDOW_HOURS,
   EnvValidationError,
+  localMailSettings,
   parseServerEnv,
   replyWindowHours,
 } from './env';
@@ -85,5 +86,43 @@ describe('REPLY_WINDOW_HOURS (Q-020, an owner decision)', () => {
     expect(replyWindowHours({ APP_ENV: 'production' })).toBeNull();
     expect(replyWindowHours({ APP_ENV: 'production', REPLY_WINDOW_HOURS: 12 })).toBe(12);
     expect(replyWindowHours({ APP_ENV: 'local', REPLY_WINDOW_HOURS: 12 })).toBe(12);
+  });
+});
+
+describe('job and e-mail settings', () => {
+  it('are optional, and empty means not set', () => {
+    const env = parseServerEnv({ ...valid, CRON_SECRET: '', EMAIL_FROM: '', MAILPIT_URL: '' });
+    expect(env.CRON_SECRET).toBeUndefined();
+    expect(env.EMAIL_FROM).toBeUndefined();
+    expect(env.MAILPIT_URL).toBeUndefined();
+  });
+
+  it('refuse a short secret, a bad sender and a non-web mail URL', () => {
+    for (const bad of [
+      { CRON_SECRET: 'too-short' },
+      { EMAIL_FROM: 'not-an-address' },
+      { MAILPIT_URL: 'smtp://x:25' },
+    ]) {
+      expect(() => parseServerEnv({ ...valid, ...bad })).toThrow(EnvValidationError);
+    }
+  });
+
+  it('send local mail to Mailpit by default, and have no transport anywhere else', () => {
+    expect(localMailSettings({ APP_ENV: 'local' })).toEqual({
+      url: 'http://127.0.0.1:8025',
+      from: 'bookings@example.test',
+    });
+    expect(
+      localMailSettings({
+        APP_ENV: 'local',
+        MAILPIT_URL: 'http://mail:8025',
+        EMAIL_FROM: 'a@example.com',
+      }),
+    ).toEqual({
+      url: 'http://mail:8025',
+      from: 'a@example.com',
+    });
+    expect(localMailSettings({ APP_ENV: 'preview', MAILPIT_URL: 'http://mail:8025' })).toBeNull();
+    expect(localMailSettings({ APP_ENV: 'production' })).toBeNull();
   });
 });

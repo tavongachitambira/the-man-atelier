@@ -121,4 +121,18 @@ export const messages = {
     linkNotFound:
       'This link does not work. It may have expired: use the newest email you received.',
   },
+  email: {
+    acknowledgement: {
+      subject: (reference: string) => `Your appointment request ${reference}`,
+      greeting: 'Hello,',
+      received: (reference: string) => `We have your appointment request, reference ${reference}.`,
+      replyBy: (when: string) => `The stylist replies by ${when}. Nothing is booked until then.`,
+      times: 'Times you asked for',
+      services: 'Services',
+      estimate: (price: string) => `Estimated price: ${price}`,
+      zone: (zoneName: string) => `All times are in ${zoneName}.`,
+      manage: 'See your request',
+      ignore: 'If you did not make this request, you can ignore this email.',
+    },
+  },
 } as const;

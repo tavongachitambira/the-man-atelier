@@ -1,9 +1,7 @@
 import { priceLabel } from '@/components/price-label';
-import { formatDuration, formatZoneName } from '@/i18n/format';
+import { formatDuration, formatInstant, formatZoneName } from '@/i18n/format';
 import { messages } from '@/i18n/messages';
-import type { ManagedAppointment } from '@/modules/booking';
-import type { PricedService } from '@/modules/catalog-services';
-import { formatInstant } from './instant';
+import { estimateText, type ManagedAppointment } from '@/modules/booking';
 
 // Server side only (it uses the catalogue's price wording). The client receives finished strings.
 
@@ -21,19 +19,6 @@ export interface ManageView {
   }[];
   readonly estimate: string;
   readonly zone: string;
-}
-
-/** The estimate in the same words as a service's price: an exact figure, a range, "from", or a consultation. */
-function estimateText({ minPaise, maxPaise }: ManagedAppointment['estimate']): string {
-  const priced: PricedService =
-    minPaise === null
-      ? { priceType: 'CONSULTATION', priceMinPaise: null, priceMaxPaise: null }
-      : maxPaise === null
-        ? { priceType: 'FROM', priceMinPaise: minPaise, priceMaxPaise: null }
-        : minPaise === maxPaise
-          ? { priceType: 'FIXED', priceMinPaise: minPaise, priceMaxPaise: maxPaise }
-          : { priceType: 'RANGE', priceMinPaise: minPaise, priceMaxPaise: maxPaise };
-  return priceLabel(priced);
 }
 
 export function toManageView(appointment: ManagedAppointment, timeZone: string): ManageView {

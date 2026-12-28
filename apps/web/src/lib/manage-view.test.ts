@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ManagedAppointment } from '@/modules/booking';
-import { formatInstant, localDateOfInstant } from './instant';
+import { formatInstant, localDateOfInstant } from '@/i18n/format';
 import { toManageView } from './manage-view';
 
 const KOLKATA = 'Asia/Kolkata';

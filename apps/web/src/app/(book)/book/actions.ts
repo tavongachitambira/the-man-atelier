@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers';
 import { toActionResult, type ActionResult } from '@/lib/action-result';
-import { formatInstant } from '@/lib/instant';
+import { formatInstant } from '@/i18n/format';
 import { submitInputFromFormData } from '@/lib/submit-form';
 import { createGuestDeps, handleSubmitRequest } from '@/modules/booking';
 import { clientIpFrom } from '@/modules/platform';

@@ -26,8 +26,9 @@
 | `AUTH_SECRET` *(name per library)* | server | **yes** | R1 | Session/token signing — per [ADR-0007](../05-architecture/adr/0007-authentication-strategy.md) |
 | `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` | server | no | R1 | Passkey relying-party settings (if used) |
 | `TOKEN_PEPPER` | server | **yes** | R1 | Extra secret mixed into token hashing |
-| `CRON_SECRET` | server | **yes** | R1 | Authenticates scheduled job calls |
-| `EMAIL_API_KEY`, `EMAIL_FROM` | server | key **yes** | R1 | Email adapter |
+| `CRON_SECRET` | server | **yes** | R1 | Authenticates scheduled job calls (`Authorization: Bearer …`), at least 32 characters. Without it the job route answers 503 |
+| `EMAIL_API_KEY`, `EMAIL_FROM` | server | key **yes** | R1 | Email adapter. `EMAIL_FROM` is used now (local default `bookings@example.test`); `EMAIL_API_KEY` arrives with the production provider (ADR-0010) |
+| `MAILPIT_URL` | server | no | R1 | Local only: Mailpit's web server, which accepts mail over HTTP (default `http://127.0.0.1:8025`) |
 | `EMAIL_WEBHOOK_SECRET` | server | **yes** | R1 | Verify provider webhooks |
 | `MEDIA_*` (provider keys, upload preset names, cloud id) | server (+ public id if required) | keys **yes** | R1 | Media adapter ([ADR-0009](../05-architecture/adr/0009-media-storage-and-delivery.md)) |
 | `BOT_CHALLENGE_SITE_KEY` / `BOT_CHALLENGE_SECRET` | public / server | secret **yes** | R1 | Form protection |

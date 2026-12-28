@@ -61,3 +61,18 @@ export function joinList(items: readonly string[]): string {
   if (items.length <= 1) return items.join('');
   return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
+
+/** The calendar date ("2026-12-16") of an instant in a time zone. */
+export function localDateOfInstant(instantMs: number, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(instantMs);
+  return `${part(parts, 'year')}-${part(parts, 'month')}-${part(parts, 'day')}`;
+}
+
+/** "Wednesday 16 December, 10:00 am", in a time zone. */
+export const formatInstant = (instantMs: number, timeZone: string): string =>
+  `${formatDay(localDateOfInstant(instantMs, timeZone))}, ${formatClock(instantMs, timeZone)}`;

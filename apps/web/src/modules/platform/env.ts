@@ -24,6 +24,18 @@ export const serverEnvSchema = z
       (value) => (value === '' ? undefined : value),
       z.coerce.number().int().positive().max(336).optional(),
     ),
+    /** Shared secret the scheduler sends to job routes (backend-architecture.md §3). */
+    CRON_SECRET: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(32).optional(),
+    ),
+    /** Sender address of transactional e-mail. */
+    EMAIL_FROM: z.preprocess((value) => (value === '' ? undefined : value), z.email().optional()),
+    /** Local development only: the Mailpit web server that accepts messages over HTTP. */
+    MAILPIT_URL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.url({ protocol: /^https?$/ }).optional(),
+    ),
     /** Canonical origin, used in emails and redirects. */
     APP_URL: z.url({ protocol: /^https?$/ }),
     /** App-role connection (DML only in deployed environments). */
@@ -78,4 +90,27 @@ export function replyWindowHours(
 ): number | null {
   if (env.REPLY_WINDOW_HOURS !== undefined) return env.REPLY_WINDOW_HOURS;
   return env.APP_ENV === 'local' ? DEV_DEFAULT_REPLY_WINDOW_HOURS : null;
+}
+
+export const cronSecret = (env: Pick<ServerEnv, 'CRON_SECRET'> = getServerEnv()): string | null =>
+  env.CRON_SECRET ?? null;
+
+export const appUrl = (env: Pick<ServerEnv, 'APP_URL'> = getServerEnv()): string => env.APP_URL;
+
+/** DEV DEFAULTS, used only when APP_ENV is local: Mailpit from docker-compose.yml and a made-up sender. */
+export const DEV_DEFAULT_MAILPIT_URL = 'http://127.0.0.1:8025';
+export const DEV_DEFAULT_EMAIL_FROM = 'bookings@example.test';
+
+/**
+ * Where local development sends e-mail, or null outside local: there is no production e-mail adapter until
+ * the provider is decided (ADR-0010, KI-30), so queued messages wait in the outbox instead of being lost.
+ */
+export function localMailSettings(
+  env: Pick<ServerEnv, 'APP_ENV' | 'MAILPIT_URL' | 'EMAIL_FROM'> = getServerEnv(),
+): { readonly url: string; readonly from: string } | null {
+  if (env.APP_ENV !== 'local') return null;
+  return {
+    url: env.MAILPIT_URL ?? DEV_DEFAULT_MAILPIT_URL,
+    from: env.EMAIL_FROM ?? DEV_DEFAULT_EMAIL_FROM,
+  };
 }
