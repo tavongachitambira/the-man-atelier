@@ -137,6 +137,7 @@ test('TC-BKG-001: a guest sends a request, it is stored, and the e-mailed link o
   await expect(review).toContainText('Estimated price');
   await expect(review).toContainText('Allow about');
   await expect(review).toContainText(/Within \d+ hours? of sending/);
+  await expect(review).toContainText('Cancellation');
 
   const times = await offeredTimes(page);
   const first = fromEnd(times, 1);

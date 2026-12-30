@@ -11,7 +11,8 @@
  *     softer links.
  * Contrast was computed, not assumed, on the base and the surface colour in both modes (WCAG 2.2 AA needs 4.5:1
  * for text and 3:1 for controls): text 13.1 to 17.2, muted text 7.7 to 8.6, links 6.7 to 8.9, control borders
- * 3.9 to 5.7, focus ring 6.7 to 8.9, error text 6.6 to 11.0, primary button label 7.4 (light) and 8.9 (dark).
+ * 3.9 to 5.7, focus ring 6.7 to 8.9, error text 6.6 to 11.0, success mark 6.0 to 10.7, primary button label
+ * 7.4 (light) and 8.9 (dark).
  * Token names follow docs/04-design/design-system.md §1 (bg-canvas, text-primary, focus-ring, space-N = N x 4px).
  */
 :root {
@@ -40,6 +41,7 @@
   --on-action: #ffffff;
   --focus-ring: #1a4fb8;
   --error: #a8201a;
+  --success: #1e6b34;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -53,6 +55,7 @@
     --on-action: #121212;
     --focus-ring: #8ab4f8;
     --error: #ffb4ab;
+    --success: #8fd39a;
   }
 }
 
@@ -324,6 +327,27 @@ legend h2 {
 .field input[type='tel'],
 .field input:not([type]) {
   width: min(100%, 24rem);
+}
+
+/* Room inside the field for the tick of a value that passed its check. */
+.control {
+  position: relative;
+  width: min(100%, 24rem);
+}
+
+.field .control input {
+  width: 100%;
+  padding-right: var(--space-10);
+}
+
+.field-ok {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  translate: 0 -50%;
+  color: var(--success);
+  font-weight: 700;
+  pointer-events: none;
 }
 
 .hint {

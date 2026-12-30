@@ -5,7 +5,8 @@ import { messages } from '@/i18n/messages';
 import type { TimeDay } from '@/lib/request-view';
 
 // The controls of the request form. Each keeps its own error: it starts as the server's, so it shows without
-// JavaScript, and with JavaScript it is rechecked once the guest has moved on (form-validation-timing).
+// JavaScript, and with JavaScript it is rechecked once the guest has moved on, with a tick inside a field that
+// passes (form-validation-timing, form-field-states).
 
 /** An error in three signals, not colour alone: a mark, the word "Error" for screen readers, and a sentence. */
 function FieldError({ id, message }: { id: string; message: string }) {
@@ -37,6 +38,7 @@ interface TextFieldProps extends Pick<
 
 export function TextField({ name, label, hint, serverError, check, ...input }: TextFieldProps) {
   const [error, setError] = useState(serverError ?? null);
+  const [passed, setPassed] = useState(false);
   const hintId = `${name}-hint`;
   const errorId = `${name}-error`;
 
@@ -45,7 +47,9 @@ export function TextField({ name, label, hint, serverError, check, ...input }: T
     check(value).then(
       (message) => {
         // A later keystroke wins over an answer about an earlier value.
-        if (field.value === value) setError(message);
+        if (field.value !== value) return;
+        setError(message);
+        setPassed(message === null);
       },
       // The rules could not be fetched: say nothing, and let the server decide when the form is sent.
       () => undefined,
@@ -59,22 +63,33 @@ export function TextField({ name, label, hint, serverError, check, ...input }: T
         {hint}
       </p>
       {error ? <FieldError id={errorId} message={error} /> : null}
-      <input
-        {...input}
-        id={name}
-        name={name}
-        required
-        aria-describedby={describedBy(hintId, error !== null && errorId)}
-        aria-invalid={error ? true : undefined}
-        // An empty field is left alone until the form is sent: nobody is told off for tabbing past.
-        onBlur={(event) => {
-          if (event.currentTarget.value.trim() !== '') recheck(event.currentTarget);
-        }}
-        // Once something is wrong, the message goes as soon as it is put right.
-        onChange={(event) => {
-          if (error !== null) recheck(event.currentTarget);
-        }}
-      />
+      <div className="control">
+        <input
+          {...input}
+          id={name}
+          name={name}
+          required
+          aria-describedby={describedBy(hintId, error !== null && errorId)}
+          aria-invalid={error ? true : undefined}
+          // An empty field is left alone until the form is sent: nobody is told off for tabbing past.
+          onBlur={(event) => {
+            if (event.currentTarget.value.trim() !== '') recheck(event.currentTarget);
+            else setPassed(false);
+          }}
+          // Once something is wrong, the message goes as soon as it is put right. A passed field being
+          // edited loses its tick until it is checked again.
+          onChange={(event) => {
+            if (error !== null) recheck(event.currentTarget);
+            else setPassed(false);
+          }}
+        />
+        {/* For the eye only: a screen reader hears when something is wrong, not when it is not. */}
+        {passed && error === null ? (
+          <span className="field-ok" aria-hidden="true">
+            ✓
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }

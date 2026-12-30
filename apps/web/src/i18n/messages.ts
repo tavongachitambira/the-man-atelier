@@ -96,6 +96,7 @@ export const messages = {
   },
   received: {
     heading: 'Request sent',
+    thanks: 'Thank you. Your request has been received.',
     reference: 'Your reference',
     nextHeading: 'What happens next',
     replyBy: (when: string) => `The stylist replies by ${when}. Nothing is booked until then.`,

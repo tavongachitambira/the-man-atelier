@@ -25,6 +25,7 @@ describe('RequestReceived', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Request sent');
+    expect(container.textContent).toContain('Thank you. Your request has been received.');
     expect(container.textContent).toContain('7KQ2-9XAB');
     expect(container.textContent).toContain(
       'The stylist replies by Thursday 17 December, 9:00 am. Nothing is booked until then.',

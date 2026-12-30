@@ -165,12 +165,14 @@ describe('RequestForm', () => {
     );
   });
 
-  it('checks a field once it is left, never an empty one, and clears the message once it is put right', async () => {
+  it('checks a field once it is left, never an empty one, and marks it once it is put right', async () => {
     show();
     const email = byLabel('Email');
+    const tick = () => email.parentElement?.querySelector('.field-ok');
 
     fireEvent.blur(email);
     expect(email.hasAttribute('aria-invalid')).toBe(false);
+    expect(tick()).toBeNull();
 
     fireEvent.change(email, { target: { value: 'asha' } });
     expect(email.hasAttribute('aria-invalid')).toBe(false); // not while still typing
@@ -182,6 +184,13 @@ describe('RequestForm', () => {
     fireEvent.change(email, { target: { value: 'asha@example.com' } });
     await waitFor(() => expect(email.hasAttribute('aria-invalid')).toBe(false));
     expect(screen.queryByText('Enter a valid email address')).toBeNull();
+    expect(tick()?.getAttribute('aria-hidden')).toBe('true');
+
+    // Editing takes the tick away until the field is checked again.
+    fireEvent.change(email, { target: { value: 'asha@example.co' } });
+    expect(tick()).toBeNull();
+    fireEvent.blur(email);
+    await waitFor(() => expect(tick()).not.toBeNull());
   });
 
   it('does not let pressing Send blur a field, so its message cannot move the button away', () => {

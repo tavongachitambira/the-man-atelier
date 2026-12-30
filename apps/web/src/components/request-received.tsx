@@ -25,6 +25,7 @@ export function RequestReceived({ confirmation }: { confirmation: Confirmation |
   return (
     <>
       <h1>{text.heading}</h1>
+      <p>{text.thanks}</p>
       <p className="reference">
         <span>{text.reference}</span> <strong>{reference}</strong>
       </p>
