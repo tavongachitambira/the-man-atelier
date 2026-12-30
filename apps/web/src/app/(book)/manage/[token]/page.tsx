@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: messages.manage.heading };
 
 /**
  * The page behind a manage link. It is the same for every token and reads nothing: mail scanners prefetch
- * links, so only the button's POST looks the request up (SEC-004). Headers for /manage (no-referrer,
- * noindex, no-store) are set in next.config.ts.
+ * links, so only the button's POST looks the request up (SEC-004). Headers for /manage (strict-origin
+ * referrer, noindex, no-store) are set in next.config.ts.
  */
 export default async function ManagePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

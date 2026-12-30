@@ -25,6 +25,13 @@ const privatePageHeaders = [
   { key: 'Cache-Control', value: 'private, no-store' },
 ];
 
+// The manage page posts a form. Without JavaScript, a browser posts from a "no-referrer" page with
+// "Origin: null", which the cross-site check on Server Actions rightly refuses. "strict-origin" sends a real
+// Origin and still never sends the path, so the token in the address goes nowhere (SEC-004).
+const managePageHeaders = privatePageHeaders.map((header) =>
+  header.key === 'Referrer-Policy' ? { ...header, value: 'strict-origin' } : header,
+);
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -34,7 +41,9 @@ const nextConfig: NextConfig = {
     Promise.resolve([
       { source: '/:path*', headers: baselineHeaders },
       { source: '/admin/:path*', headers: privatePageHeaders },
-      { source: '/manage/:path*', headers: privatePageHeaders },
+      { source: '/manage/:path*', headers: managePageHeaders },
+      // Shows the reference and the manage link of the request just sent.
+      { source: '/book/received', headers: privatePageHeaders },
     ]),
 };
 
