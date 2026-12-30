@@ -50,7 +50,7 @@ flowchart LR
 | Component | Spoofing | Tampering | Repudiation | Info disclosure | DoS | Elevation | Key controls |
 |---|---|---|---|---|---|---|---|
 | Request form | Fake identity/email | Altered prices/duration in payload | Customer denies request | Slot/PII leakage via errors | Bot floods, slot hoarding | — | Server-side recompute, rate limits, bot challenge, caps, uniform errors (SEC-006, SEC-007, SEC-008) |
-| Manage link | Guess/steal token | Cancel someone else's booking | "I never cancelled" | Token in referrer/logs/history | Token brute force | — | 128-bit hashed tokens, no-referrer, scanner-safe POST, notify on change, audit (SEC-004/005) |
+| Manage link | Guess/steal token | Cancel someone else's booking | "I never cancelled" | Token in referrer/logs/history | Token brute force | — | 128-bit hashed tokens, no path in `Referer`, scanner-safe POST, notify on change, audit (SEC-004/005) |
 | Admin | Credential stuffing, phishing | Unauthorised approve/refund | Owner denies action | Customer data exposure | Lockout of owner | Role escalation | Passkey/TOTP, session policy, re-auth, audit, deny-by-default (SEC-001, SEC-002, SEC-003, SEC-017) |
 | Database | — | Direct tampering | Audit edit | Backup leak | Resource exhaustion | App role abuse | Separate roles, insert-only audit, encrypted backups, constraints (SEC-009, SEC-016, SEC-021) |
 | Jobs/handlers | Forged job calls | Duplicate runs | — | Secret leak | Slow jobs block | — | Shared secret, idempotency, time bounds |

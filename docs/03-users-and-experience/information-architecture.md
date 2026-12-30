@@ -34,7 +34,7 @@ flowchart TD
 |---|---|
 | Human slugs | `/services/<slug>`; slugs are stable; renames create redirects |
 | One canonical URL | Trailing-slash policy chosen once; canonical tags on all pages |
-| Private routes | `/manage/*`, `/admin/*`, `/account/*`, `/checkout` are `noindex` and excluded from the sitemap; manage URLs use `Referrer-Policy: no-referrer` |
+| Private routes | `/manage/*`, `/admin/*`, `/account/*`, `/checkout` are `noindex` and excluded from the sitemap; manage URLs use `Referrer-Policy: strict-origin` (no path, so no token, is ever sent) |
 | Query parameters | Filters use query strings (`?style=…`) and are canonicalised to the unfiltered page unless worth indexing |
 | Language | English at launch; structure allows `/hi/…` later without moving existing URLs |
 

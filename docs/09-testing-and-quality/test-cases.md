@@ -94,7 +94,7 @@
 |---|---|---|---|---|
 | TC-SEC-001 | Authorization (IDOR) matrix across all operations, roles, own/other | S/I | SEC-002 | R1 |
 | TC-SEC-002 | Session cookie flags, rotation, idle/absolute timeout, revocation | S | SEC-003 | R1 |
-| TC-SEC-003 | Token entropy, hashing, expiry, uniform errors, no-referrer | S | SEC-004 | R1 |
+| TC-SEC-003 | Token entropy, hashing, expiry, uniform errors, no token in `Referer` | S | SEC-004 | R1 |
 | TC-SEC-004 | GET on a token link never changes state | S | SEC-005 | R1 |
 | TC-SEC-005 | Server Actions: unauthenticated denied, invalid input rejected, rate-limited, DTO-only output | S | SEC-007 | R1 |
 | TC-SEC-006 | Webhook signature, replay and ordering | S/I | SEC-011 | R1/R2 |

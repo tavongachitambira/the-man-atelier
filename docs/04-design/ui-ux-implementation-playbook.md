@@ -2570,7 +2570,7 @@ It is the one where:
 
 ## Appendix A — Pattern pages supplied for client-side work
 
-The developer supplied these DesignMotionHQ pattern pages on 2026-12-09 and asked for client-side work to follow them, plus any other patterns that prove useful. **Pages are read when the slice that needs them is built, and what changes is recorded here** ([S40](../01-product/research/bibliography.md) covers the index only; the eleven foundations pages were read for Slice 1, see A.1; the other rows are still unread). Record anything that changes a rule here or in the [UI/UX guidelines](ui-ux-guidelines.md). The grouping below is a suggested starting set (judgement), not a commitment.
+The developer supplied these DesignMotionHQ pattern pages on 2026-12-09 and asked for client-side work to follow them, plus any other patterns that prove useful. **Pages are read when the slice that needs them is built, and what changes is recorded here** ([S40](../01-product/research/bibliography.md) covers the index only; the eleven foundations pages were read for Slice 1 (A.1) and the eleven Slice 2 pages for the request form (A.2); the other rows are still unread). Record anything that changes a rule here or in the [UI/UX guidelines](ui-ux-guidelines.md). The grouping below is a suggested starting set (judgement), not a commitment.
 
 | Where it applies | Pattern pages (all under `https://designmotionhq.com/patterns/`) |
 |---|---|
@@ -2601,3 +2601,21 @@ The eleven pages in the "Every slice" row were read before the Slice 1 pages (se
 | `icon-design-rules` | Snap icons to a 24px grid (16px for dense interfaces); one 2px stroke weight across the set; one fixed bounding box; round shapes 5 to 8% larger than square ones so they match optically; commit to fill or outline for the whole set | No icons yet | No. Applies when the first icons arrive |
 
 Two additions came from the work rather than from a page: the design system's `border-subtle` is for decorative dividers, so control boundaries (input and button borders, which need 3:1 against the surface) use a separate `border-control` role; and every touch target in the picker and the navigation is at least 44px tall.
+
+### A.2 Slice 2 pages read for the request form (December 2026)
+
+All eleven pages in the "Slice 2" row were read for the request form, the confirmation and their states.
+
+| Page | What the page says (key insights) | In the request form | Changes a rule here? |
+|---|---|---|---|
+| `form-validation-timing` | Check on blur, not on every keystroke; once a field has erred, check it live; confirm a correct field with a tick | Name, email and phone are checked on leaving them (with JavaScript, using the server's own schema), live once wrong, with a tick when they pass; an empty field is left until the form is sent | **Yes:** a passed field shows a tick. The empty-field exception is ours |
+| `form-field-states` | Six states; label above and hint below; errors in colour, icon and words; success inside the field; loading shows a spinner and blocks input | Label above; error with a mark, words and a bar; tick inside the field; the Send button disables and spins | No. **Not applied:** the hint sits above its field, not below, so a phone keyboard cannot cover it |
+| `input-masking` | Group long numbers, keep the caret still, check on blur, clean pasted separators, store the raw value | No mask; spaces, hyphens, dots and brackets are accepted and the number is stored as E.164 | No. It agrees with "never block valid input with a rigid mask" |
+| `stepper-wizard` | Chunk long forms, show progress, check within each step, keep data across back and refresh | Four numbered headings (Services, Times, Your details, Check and send); the services step is its own request and the rest is one form | No. **Not applied:** separate screens per step; a short form stays on one page, which also works without JavaScript |
+| `loading-states-system` | Match the indicator to the wait; a spinner for a short save; show nothing under about 300 ms | A spinner and "Sending…" in the button at once | No. **Not applied:** the 300 ms delay; the guidelines ask for an immediate state on submit |
+| `skeleton-loading` | Skeletons for content of known shape; none under 300 ms | None: the pages arrive rendered from the server | No |
+| `toast-notifications` | Toasts that do not block; critical errors stay until acknowledged | No toasts: errors stay on the page, in a summary and beside their fields | No |
+| `microcopy` | Buttons name the outcome; errors say what to do next; empty states offer a step; plain words | "Show times", "Send my request"; a taken time is named with nearby ones; an empty date range says how to look later | No |
+| `peak-end-rule` | The ending weighs most: end warmly, not with a cold confirmation or an error | The confirmation thanks the guest and says what happens next and by when | No. **Not applied:** celebration effects, while the brand is undecided |
+| `zeigarnik-effect` | Unfinished progress pulls people back | Not used: no progress meters or nudges | No |
+| `notification-system` | Match the surface to the severity; do not over-escalate | Inline messages and one summary; no modals | No |

@@ -18,7 +18,7 @@ Common to every public page: unique title/description, canonical, social image, 
 | PG-06 | About `/about` | Client · trust the person · request | Story, approach, credentials *(TBD)*, photo | — | — |
 | PG-07 | Request `/book` | Guest · submit a request · **Send my request** | Stepper Service → Time → Details → Review; consultation (optional); upload (optional); policy + reply window; privacy notice link | Slot taken; validation errors; upload failure; rate-limited; email down (still saved) | `noindex` for deep steps; no sticky CTA here |
 | PG-08 | Received `/book/received` | Guest · know what's next · open manage link | What happens next and when; summary; manage link; add-to-calendar not yet (only after approval) | Refresh-safe | Own URL for conversion counting; `noindex` |
-| PG-09 | Manage `/manage/[token]` | Guest · see status, change or cancel | Status, details, allowed actions, policy, contact path | Invalid/expired token (generic); after cut-off; counter-offer accept/decline | `noindex`; `no-referrer`; rate-limited |
+| PG-09 | Manage `/manage/[token]` | Guest · see status, change or cancel | Status, details, allowed actions, policy, contact path | Invalid/expired token (generic); after cut-off; counter-offer accept/decline | `noindex`; no path in `Referer`; rate-limited |
 | PG-10 | Contact `/contact` | Visitor · reach the stylist | Address, hours, map link, WhatsApp link, email, grievance contact | — | LocalBusiness NAP consistent with Google profile |
 | PG-11 | FAQ `/faq` | Visitor · quick answers | Grouped accordion | — | Do not assume FAQ rich results |
 | PG-12 | Policy `/policies/[slug]` | Visitor · read the rules | Body, version, effective date | — | Cancellation, privacy, terms; shipping/returns in R2 |

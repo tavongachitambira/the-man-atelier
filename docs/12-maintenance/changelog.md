@@ -1,7 +1,7 @@
 # Changelog
 
 > **Purpose:** History of notable changes to the documentation (and, later, the product). Format follows *Keep a Changelog*; versions follow SemVer once code exists.
-> **Status:** Living document · last updated 2026-12-25
+> **Status:** Living document · last updated 2026-12-30
 > **Related:** [Documentation guide §4](../00-start-here/documentation-guide.md) · [`HANDOFF.md`](../../HANDOFF.md)
 
 ## [slice-2] — in progress (2026-12-25 onward)
@@ -13,7 +13,13 @@
 - **Part 3b, Server Actions and the manage page.** `submitRequestAction` and `openRequestAction` return the typed result of `api-conventions.md` and enforce the rate limits; `/manage/[token]` shows the same page for any token and looks the request up only on the button's POST (works without JavaScript). New setting `REPLY_WINDOW_HOURS` (required outside local). Checked over HTTP against the built app: GET changes nothing and carries `no-referrer`, `noindex` and `no-store`; POST shows the request and verifies the contact; a wrong token gets the one refusal; a cross-origin POST is rejected. CI passed on it (run 52097585716).
 - **Part 4a, the acknowledgement e-mail.** The `outbox-drain` job (`/api/jobs/outbox`, authenticated by `CRON_SECRET`) with claiming under `SKIP LOCKED`, back-off and `FAILED` after eight attempts; the e-mail (reply deadline, summary, manage link; no tracking, no guest text) with a plain-text alternative; a token minted at send time; a Mailpit HTTP adapter for local development (no new dependency; nodemailer had no safe release old enough). Checked end to end against Mailpit 1.34.1: the job refused a call without the secret, sent one message, and the link in it opened the request. KI-30 and TD-27 record what production still needs. CI passed on it (run 52232517485).
 
+- **Part 4b, the request form** (2026-12-30). `/book` is the form: services, a first choice and two alternatives, contact details, and the estimate, time needed, reply window and cancellation position before "Send my request"; `/book/received` confirms it (its own address, safe to refresh, fed by a 30-minute `httpOnly` cookie). Errors keep what was typed, sit beside their fields and in a focused summary, and a time that has just gone is named with nearby ones; works without JavaScript. On leaving a field it is checked with the shared schema, loaded only then. Component and axe tests (React Testing Library), integration tests of the action, and Playwright end-to-end tests of TC-BKG-001 (with Mailpit), UC-01 A1 and error handling on a phone with and without JavaScript and on desktop, in a new CI job. New dev dependencies are in the commit message. TD-22 paid off; KI-31 to KI-34 and TD-28 record what is still open. Verified locally.
+
+### Fixed
+- **The manage page without JavaScript** (part 3b): `Referrer-Policy: no-referrer` made browsers post its form with `Origin: null`, which the Server Action check refused with a 500. `/manage` now sends `strict-origin`, which still never includes the token (KI-35).
+
 ### Changed
+- `/book` no longer lists free times: they are the choices in the form, four weeks at a time, without the previous and next range links. The navigation says "Request a time".
 - The capped-day availability test creates a real appointment (the foreign key refuses an invented id), and the suite reset deletes appointments and customers.
 
 ## [ci-landed] — 2026-12-25

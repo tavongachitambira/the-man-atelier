@@ -24,6 +24,8 @@
 | Non-functional | Performance, security, accessibility audits | Lighthouse CI, k6 (small), ZAP baseline, CodeQL/semgrep, gitleaks, dependency scanners | CI / pre-release |
 | Manual | Screen readers, 200% zoom, real devices, exploratory | Checklist | Before launch |
 
+**In place since 2026-12-30 (Slice 2 part 4b):** component tests with React Testing Library and axe-core in jsdom (no jest-dom), and Playwright end-to-end tests with axe-core in light and dark, in Chromium only for now ([TD-28](../12-maintenance/technical-debt.md)). The request form, confirmation and manage pages are covered.
+
 ## 3. What not to test
 
 Framework internals; third-party SDK behaviour (use adapter contract tests with fakes); pixel-perfect visuals except a few brand-critical components; coverage-percentage targets (coverage is a signal, not a goal).

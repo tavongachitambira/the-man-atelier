@@ -25,7 +25,7 @@ A generated test enumerates every operation in the [catalogue](../07-api-and-int
 
 | Area | Tests |
 |---|---|
-| Tokens | Entropy and length; stored hashed; expiry; revocation; uniform errors; no-referrer; GET never changes state |
+| Tokens | Entropy and length; stored hashed; expiry; revocation; uniform errors; no token in `Referer`; GET never changes state |
 | Sessions | Cookie flags; rotation; idle/absolute timeout; revoke-all; logout everywhere |
 | Server Actions | Unauthenticated call denied; invalid payload rejected; rate limit hit; response contains only DTO fields |
 | Input handling | XSS payloads in names/notes render inert; header/CRLF injection in email fields; oversized bodies; unexpected content types |

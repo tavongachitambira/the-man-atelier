@@ -21,7 +21,7 @@ Phone-number OTP by SMS is **not planned**: sender-registration and cost overhea
 - Generated with a CSPRNG, ≥ 128 bits (256 recommended), URL-safe; **only a hash is stored**; the raw token appears only in the emailed link.
 - Scoped to one record; expires (e.g. 30 days after the appointment ends), revocable, regenerated on request via email.
 - Lookup is rate-limited per token and per IP; responses for unknown/expired/other tokens are **identical** (no enumeration).
-- Pages with tokens send `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`, and avoid third-party scripts.
+- Pages with a token in the address never put it in a `Referer` header (`/manage` sends `strict-origin`, because a `no-referrer` page cannot post its form without JavaScript), send `X-Robots-Tag: noindex`, and avoid third-party scripts.
 - **Scanner-safe:** a `GET` shows a page; state changes need a `POST` (corporate mail scanners prefetch links).
 - A leaked link allows only the actions valid for that appointment; no PII beyond what the guest already supplied; cancellation/reschedule notify the email on record.
 

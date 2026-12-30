@@ -29,3 +29,5 @@
 ## Implementation notes (Slice 2, part 3b, 2026-12-27)
 
 A Server Action returns `{ ok: true, data }` or `{ ok: false, code, message, … }` (`src/lib/action-result.ts`). Codes in use: `RATE_LIMITED` (429, with `retryAfterSeconds`), `VALIDATION` (400, with `fieldErrors`), `UNPROCESSABLE` (422, with `reason`: `slot-unavailable` with `unavailableIndexes`, `request-limit-reached`, `services-unavailable`, `idempotency-conflict`), `UNAVAILABLE` (503) and `NOT_FOUND` (404). The handlers in `booking` return codes and facts; the words are in the message catalogue. Unexpected errors are not caught into a result: the error boundary shows them.
+
+**The request form is the one exception** (`submitRequestAction`, `src/lib/request-form.ts`). A refused submission returns the form's own state (the code, a message per field, and what was typed, so nothing is lost with or without JavaScript), and a success redirects to `/book/received`. It also catches an unexpected error into that state, because the error boundary would throw the typed form away; it logs `booking.submit_failed` with the error's name only.

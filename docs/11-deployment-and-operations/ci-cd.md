@@ -51,6 +51,7 @@ The workflow is `.github/workflows/ci.yml` with the composite action `.github/ac
 | `unit` | `pnpm test` |
 | `integration` | `postgres:18` service container, then `pnpm --filter @repo/database db:migrate` (the real Prisma deploy path), `db:diff` (drift check) and `pnpm test:integration` |
 | `build` | `pnpm build` with **no** application environment passed: the build must not need secrets |
+| `e2e` | Added 2026-12-30 (Slice 2 part 4b): `postgres:18` and Mailpit service containers, `db:migrate`, the DEV DEFAULT seed, `pnpm build`, Playwright's Chromium, `pnpm test:e2e`. Its check is named `End-to-end tests (Playwright, PostgreSQL 18, Mailpit)`; add it to the ruleset below after its first green run on GitHub |
 
 Choices and why:
 

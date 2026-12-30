@@ -2,16 +2,16 @@
 
 > Living session log required by the project's commit/handoff protocol. Update at the end of every work session.
 
-**Last updated:** 2026-12-28 · **Branch:** `main` · **Phase:** Slices 0 and 1 are done. **Slice 2 is built except part 4b, the request form.** Everything is pushed and CI is green.
+**Last updated:** 2026-12-30 · **Branch:** `main` · **Phase:** Slices 0 and 1 are done. **Slice 2 is built, including part 4b, the request form. The part 4b commits are NOT PUSHED** (the GitHub token pasted in that session was rejected), so CI has not run on them.
 
 ## Start here (new session)
-1. Read `CLAUDE.md`, then this file. Run `git fetch && git status -sb`. The last code commit is `66c3ab4` (CI run 52232517485, all five jobs green), followed by the docs commit that carries this file.
-2. The next task is **part 4b** (below).
-3. In a chat sandbox, set up the toolchain from "Environment notes". The GitHub token is pasted in a separate message and is never written into the repository, the docs or memory.
+1. Read `CLAUDE.md`, then this file. Run `git fetch && git status -sb`.
+2. **If `origin/main` is still `418e14b`,** the part 4b work is only in the bundle `mane-atelier-slice2-part4b.bundle`, delivered in that chat. Apply it on a clean clone: `git pull --ff-only /path/to/mane-atelier-slice2-part4b.bundle main`. Then push, and read CI (next task).
+3. In a chat sandbox, set up the toolchain from "Environment notes". The GitHub token is pasted in a separate message and is never written into the repository, the docs or memory. **Test it first** (`GET /user`): a 401 means it is unusable.
 
 ## Current state
-- **What works:** a guest request can be validated, stored, queued, e-mailed (locally, to Mailpit) and opened at `/manage/[token]`; the Server Actions enforce the rate limits. **No page posts the request form yet** (`submitRequestAction` exists, `/book` still only shows times).
-- **On `main`:** `66c3ab4` Slice 2 part 4a · `05b98e7` docs · `6040323` part 3b · `9b9b5a6` docs · `41b3f6c` part 3a · `5d553cd` docs · `89b3378` part 2 · `935809e` docs · `21a857c` part 1 · `ed7967e` docs · `f86f423` mysql2 override · `ab32489` Next.js 16.5.3 · `17e0c41` CI.
+- **What works (locally):** a guest requests a time at `/book` (with or without JavaScript), sees `/book/received`, gets the acknowledgement e-mail (Mailpit) and opens `/manage/[token]` from it.
+- **Local commits on top of `418e14b`:** `1858526` manage page without JavaScript · `f6d8d56` part 4b, the request form · `7c01a75` tick on a passed field, thank-you line · then the docs commit that carries this file.
 - ADR-0001 to 0006, 0011 and 0013 Accepted; ADR-0007 (auth), 0009 (media) and 0012 (hosting) Needs evaluation; 0008 and 0010 Proposed. The `spike/adr-0007-auth` branch is throwaway and never merges.
 - **Q-070 (build vs buy) has no formal answer: work proceeds on "build, as documented".**
 
@@ -19,30 +19,36 @@
 | Item | Status |
 |---|---|
 | Slice 0 and Slice 1 | Done, verified in CI. The Docker steps are still unrun (KI-19) |
-| Slice 2 part 1, request schema | Done: `21a857c`, including CI's `migrate deploy` and drift check |
-| Slice 2 part 2, submission use case | Done: `89b3378` |
-| Slice 2 part 3, manage link, rate limits, Server Actions, manage page | Done: `41b3f6c` and `6040323`; checked over HTTP |
-| Slice 2 part 4a, acknowledgement e-mail and outbox job | Done: `66c3ab4` (run 52232517485); checked against Mailpit 1.34.1 |
-| Slice 2 part 4b, request form | **Not started** |
-| Slice 2 as a whole | Open until a guest can submit from the browser, TC-BKG-001 passes end to end, the form has component and accessibility tests, and docs, HANDOFF and changelog are updated |
+| Slice 2 parts 1 to 4a | Done and verified in CI (`21a857c`, `89b3378`, `41b3f6c`, `6040323`, `66c3ab4`) |
+| Slice 2 part 4b, request form | Built (`f6d8d56`, `7c01a75`), verified locally only |
 
-## Next task: Slice 2 part 4b, the request form
-- Turn `/book` into the form. Keep the server-rendered service choice; add a time picker fed by `getAvailability` with a preferred time and up to two alternates; contact details; the reply window and estimate **before** submitting (FR-BKG-003: `replyWindowHours()`, `estimateText`).
-- Field names are fixed by `src/lib/submit-form.ts`: `service` (repeated), `start` (repeated, preferred first), `name`, `email`, `phone`, and a hidden `idempotencyKey` made once per render. Post to `submitRequestAction` in `(book)/book/actions.ts`; it returns `ActionResult<SubmittedView>`.
-- Confirmation view (reference, reply-by, manage link). Errors announced and tied to their fields; on `slot-unavailable` say which time and keep what was typed (UC-01 A1). It must work without JavaScript.
-- Read the frontend design guidance and the playbook's Slice 2 pattern list first. The brand is not decided (Q-001): keep the thin, unbranded styling.
-- Tests: markup tests like the existing ones at least; a real DOM and axe check would close TD-22 (new dev dependencies follow the pinning rules). Then TC-BKG-001 end to end over HTTP.
+**Slice 2 against its definition of done** ("a guest can submit from the browser, TC-BKG-001 passes end to end, the form has component and accessibility tests, and docs, HANDOFF and changelog are updated"):
 
-**After that:** Slice 3 (owner inbox) waits for the ADR-0007 decision; do not start sign-in before it. Deferred and why: reference photos (ADR-0009), bot challenge (no provider), owner alerts (Slice 4), consultation answers (owner's questions), `consent_record`, `notification`.
+| Criterion | State |
+|---|---|
+| A guest can submit from the browser | **Met locally:** real Chromium, phone with and without JavaScript, and desktop |
+| TC-BKG-001 passes end to end | **Met locally** (form, stored `REQUESTED`, outbox job, Mailpit, e-mailed link). The new CI `e2e` job has **never run** |
+| The form has component and accessibility tests | **Met:** React Testing Library with axe-core; axe-core again in the browser, light and dark |
+| Docs, HANDOFF and changelog updated | **Met** |
+
+**Verdict: met locally; Slice 2 stays open until the commits are pushed and all six CI jobs are green.** Outside that definition, two R1 requirements on this form are still unmet and block launch: no privacy notice or consent record (FR-LEG-001, KI-31) and no cancellation policy (FR-BKG-003, Q-022, KI-32).
+
+## Next task
+1. **Push the local commits and read CI,** above all the first run of `e2e` (PostgreSQL and Mailpit service containers, Playwright's own Chromium). Then add its check, `End-to-end tests (Playwright, PostgreSQL 18, Mailpit)`, to `.github/rulesets/main.json`, and record the run here.
+2. **Then Slice 3** (owner inbox), which waits for the ADR-0007 decision: do not start sign-in before it. When it comes, note that `/admin` sends `no-referrer`, so its forms fail without JavaScript exactly as the manage page did (KI-35).
+
+**Deferred and why:** privacy notice and `consent_record` (business facts and review), reference photos (ADR-0009), bot challenge (no provider), owner alerts (Slice 4), consultation answers (owner's questions), `notification`.
 
 ## Waiting on the owner or the developer
-1. **Rotate the two tokens** pasted into chat.
-2. **Branch protection:** import `.github/rulesets/main.json` (the token has no Administration permission); also turn on secret scanning with push protection and Dependabot alerts.
-3. **Q-020, the reply window:** `REPLY_WINDOW_HOURS` is required outside local; 24 locally is a DEV DEFAULT.
-4. **KI-27** (the cap message confirms an address has a waiting request) and **KI-28** (a new submission overwrites the stored name and phone).
-5. **KI-24** (no `currency` column) and **KI-25** (the availability engine's definitions).
-6. **ADR-0007** before Slice 3; **ADR-0010** e-mail provider (KI-30; nodemailer can be reconsidered from 2027-01-03); **ADR-0012** hosting (KI-29: the proxy header; KI-30: the job scheduler).
-7. On a machine with Docker: `docker compose up -d`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev` (KI-19, KI-20).
+1. **Rotate every token pasted into chat,** including the rejected one of the part 4b session.
+2. **Confirm the `/manage` referrer policy.** SEC-004 said `no-referrer`; that stopped the page working without JavaScript, so it now sends `strict-origin`, which still never includes the token (KI-35). Say if you want it another way.
+3. **Branch protection:** import `.github/rulesets/main.json` (the token has no Administration permission); also turn on secret scanning with push protection and Dependabot alerts.
+4. **Q-022, the cancellation policy,** and the business facts and review for the **privacy notice** (KI-31, KI-32).
+5. **Q-020, the reply window:** `REPLY_WINDOW_HOURS` is required outside local; 24 locally is a DEV DEFAULT.
+6. **KI-27** (the cap message confirms an address has a waiting request) and **KI-28** (a new submission overwrites the stored name and phone).
+7. **KI-24** (no `currency` column) and **KI-25** (the availability engine's definitions).
+8. **ADR-0007** before Slice 3; **ADR-0010** e-mail provider (KI-30; nodemailer can be reconsidered from 2027-01-03); **ADR-0012** hosting (KI-29: the proxy header; KI-30: the job scheduler).
+9. On a machine with Docker: `docker compose up -d`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev` (KI-19, KI-20).
 
 ## Environment notes for chat-sandbox sessions
 Node 22, no Docker, no `psql`, only package-registry hosts (not `nodejs.org`, `binaries.prisma.sh` or Docker Hub). What worked: `npm install --prefix /opt/tc node-linux-x64@26.14.0 corepack@0.36.0 @embedded-postgres/linux-x64@18.7.0-beta.19 --ignore-scripts`, then `node scripts/hydrate-symlinks.js` in the PostgreSQL package, `corepack enable` (pnpm 12.26.0 via `packageManager`), PostgreSQL started as a non-root user (`useradd`, `initdb`, `pg_ctl`). **Background processes die when a command returns**, so wrap PostgreSQL and the tests in one script (create the `atelier` database, set `DATABASE_URL`, run the command, stop the server).
@@ -58,23 +64,38 @@ Node 22, no Docker, no `psql`, only package-registry hosts (not `nodejs.org`, `b
 - `node --test <directory>` works on Node 26.14.0 but not on Node 22 (the directory is taken as a file), so `test:tooling` needs the pinned Node.
 - PostgreSQL for the integration tests, in one wrapper script: `initdb -U atelier --pwfile` (password `atelier_ci_password`, the CI value), `CREATE DATABASE atelier` through `postgres --single`, `pg_ctl -o '-p 5432 -k /tmp' -w start`, `DATABASE_URL=postgresql://atelier:atelier_ci_password@localhost:5432/atelier`, run the command, `pg_ctl stop`.
 - Verify a push with `git ls-remote origin refs/heads/main`, not only the push output.
+- **`prisma migrate deploy` does nothing with the empty schema engine** above. For a local database, run each `prisma/migrations/*/migration.sql` in name order with `pg`, then `pnpm db:seed` with `APP_ENV=local`.
+- **A real browser:** Playwright's download host is blocked. `npm install --prefix /opt/tc @sparticuz/chromium@158.0.1 playwright-core@1.66.1 --ignore-scripts`, call `executablePath()` once (it unpacks to `/tmp/chromium`), then `E2E_CHROMIUM_PATH=/tmp/chromium pnpm test:e2e`. That is Chromium 158; Playwright 1.66.1 ships 161, which CI uses. Do not use `--dump-dom` to test it (it hangs).
+- **DesignMotionHQ:** `web_fetch` needs each URL from a result: search "designmotionhq.com patterns" (extended), fetch the index, then the pages.
 Claude Code on a normal machine avoids all of this.
 - **Mailpit:** `https://github.com/axllent/mailpit/releases/download/v1.34.1/mailpit-linux-amd64.tar.gz` is reachable; run `mailpit --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025 --disable-version-check` in the same script as the app.
 - **End-to-end checks:** build, then in one script start PostgreSQL, Mailpit and `next start` (`APP_ENV=local`, `APP_URL`, `DATABASE_URL`, `CRON_SECRET`), seed through a temporary integration test (delete it afterwards), and drive the pages with a small Python client that posts the form's hidden fields with an `Origin` equal to the `Host`.
 - **Scripted edits:** Prettier re-wraps lines, so read the exact text first and assert every replacement matched. Use `.` rather than `source`.
 
 ## How to verify
-`pnpm install --frozen-lockfile`, then `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:tooling && pnpm build && pnpm docs:check`, and with PostgreSQL running and `DATABASE_URL` set `pnpm test:integration` (see `docs/10-development/environment-setup.md`). To see the pages: seed (`APP_ENV=local`), `pnpm dev`, open `/services` and `/book?service=dev-default-service-1`.
+`pnpm install --frozen-lockfile`, then `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:tooling && pnpm build && pnpm docs:check`, and with PostgreSQL running and `DATABASE_URL` set `pnpm test:integration`. End to end: after `pnpm build`, with a migrated and seeded development database and Mailpit, `pnpm test:e2e` (see `docs/10-development/environment-setup.md`). To see the pages: seed (`APP_ENV=local`), `pnpm dev`, open `/book`.
 To run the e-mail job locally: set `CRON_SECRET`, then `POST /api/jobs/outbox` with `Authorization: Bearer <secret>` and read the mail at `http://localhost:8025`.
 
 ## P0 questions blocking design
 Q-001, Q-002, Q-003, Q-006, Q-007, Q-070, Q-010, Q-011, Q-012, Q-014, Q-015, Q-020, Q-021, Q-022, Q-025, Q-041, Q-042, Q-052, Q-060.
 
 ## Known issues and blockers
-`docs/12-maintenance/known-issues.md` (KI-01 to KI-30) and `docs/12-maintenance/technical-debt.md` (up to TD-27). The repository is public and MIT (Q-007); the name's spelling `the-man-atelier` versus "The Mane Atelier" is open (Q-001); the repository uses the **SHA-256 git object format** (quote 7-character short hashes).
+`docs/12-maintenance/known-issues.md` (KI-01 to KI-35) and `docs/12-maintenance/technical-debt.md` (up to TD-28). The repository is public and MIT (Q-007); the name's spelling `the-man-atelier` versus "The Mane Atelier" is open (Q-001); the repository uses the **SHA-256 git object format** (quote 7-character short hashes).
 
 ## Repository / push status
-Every push through `66c3ab4` was checked against the remote head with `git ls-remote origin refs/heads/main`, and each CI run passed. The docs commit that carries this file follows. **Do not assume a push happened without checking:** `git fetch && git status -sb`, then compare `git log origin/main -1`.
+**Not pushed.** `origin/main` is `418e14b` (checked 2026-12-30; CI run 52418678994 on it passed all five jobs). The part 4b commits are local and in `mane-atelier-slice2-part4b.bundle`. The token pasted for that session answered 401 "Bad credentials" from the start, so no push was attempted. **Do not assume a push happened without checking:** `git fetch && git status -sb`, then compare `git log origin/main -1`.
+
+## History: completed 2026-12-29 to 2026-12-30 (Slice 2 part 4b)
+- **The request form** (`f6d8d56`): `(book)/book/page.tsx` renders the service choice (GET) and, for a chosen selection, `components/request-form.tsx` (client, `useActionState`) with `form-fields.tsx`; `lib/request-view.ts` words everything on the server; `lib/request-form.ts` (state and error mapping), `lib/confirmation.ts` (the cookie), `(book)/book/received/page.tsx` with `components/request-received.tsx`. `components/availability-results.tsx` is gone: free times are now the select options.
+- **Decisions:** three native `<select>`s (preference order, works without JavaScript) rather than the time chips of the UI guidelines; 28 days of times at once and no range links inside the form, so choosing never loses choices; `noValidate`, so the server reports every field at once; on-blur checks load the shared schema on demand (initial JavaScript 183 KB instead of 213); the Send button prevents `mousedown`, because an on-blur message was moving it from under the tap; the action catches unexpected errors into the form state (the documented exception in `api-conventions.md`).
+- **Found and fixed** (`1858526`): the manage page answered 500 without JavaScript (KI-35).
+- **Tests:** component and axe (`request-form`, `request-received`), unit (error mapping, cookie, view, form parsing, formats), integration of the action (`submit-action.integration.test.ts`), end to end (`apps/web/e2e/request.e2e.ts`), and a CI `e2e` job. New dev dependencies and their reasons are in the `f6d8d56` message.
+- **Design patterns:** all eleven Slice 2 pages read; [A.2](docs/04-design/ui-ux-implementation-playbook.md) records what was applied and what was not.
+
+## Verification performed in the 2026-12-29 to 30 session (local only)
+- Node 26.14.0, PostgreSQL 18.7 from binaries. On `7c01a75`: `format:check`, `lint` (forced past the cache, plus the root lint), `typecheck`, `test` (379: web 303, validators 73, database 3), `test:tooling` (10), `test:integration` (314: database 170, web 144), `build` without application environment, `docs:check`: all passed. `pnpm audit`: no known vulnerabilities after adding the dependencies.
+- `test:e2e`: 9 passed (3 journeys on 3 projects) in Chromium 158 against the built app and Mailpit 1.34.1.
+- Screens checked by eye at phone width, in light and dark for the field states.
 
 ## History: completed 2026-12-25 to 2026-12-28
 - **CI landed** (`17e0c41`): the bundle fast-forwarded onto `main` (`333ac89`); the first token was rejected for the missing *Workflows* permission and the second pushed it. Run 51731223384 passed all five jobs. **Read through GitHub's API, not the log text** (the sandbox cannot reach the log hosts, KI-18). The one sub-second step that looked suspicious, `pnpm test:tooling`, was re-run on Node 26.14.0: 10 tests in 0.46 s, matching CI. (On Node 22, `node --test tooling/lint-rules/` fails because the directory is taken as a file: the pinned Node is required.)
@@ -111,7 +132,8 @@ Every push through `66c3ab4` was checked against the remote head with `git ls-re
 - **GitHub Actions log text was never read** (the sandbox cannot reach the log hosts): results, timings and annotations were. If a failure ever needs the log, open the run page on GitHub.
 - **`docker compose up`** (KI-19) and the **`prisma db seed` wrapper** (KI-20) have still never run anywhere. `prisma migrate deploy` and `migrate diff` have, in CI.
 - **Branch protection, secret scanning with push protection and Dependabot alerts** are not enabled (no *Administration* permission). Import `.github/rulesets/main.json` (Settings, Rules, Rulesets, New ruleset, Import a ruleset); the importer was not tried. Whether Dependabot and code scanning work on a SHA-256 repository is unknown (KI-21).
-- The other rows of the playbook's Appendix A are unread. No component or accessibility test runs in CI (TD-22); no rate limit on the public pages (TD-20); the pages render per request (TD-21).
+- The other rows of the playbook's Appendix A (beyond foundations and Slice 2) are unread. No rate limit on the public pages (TD-20); the pages render per request (TD-21).
+- **Part 4b:** nothing has run in CI; no WebKit or Firefox run (TD-28); no keyboard-only walk-through (part of TC-PLT-001).
 
 ## Files changed in the 2026-12-19 session
 Added: `apps/web/src/modules/{scheduling,catalog-services}` (domain, application, data, index), `apps/web/src/{components,lib}`, `apps/web/src/app/(site)/services`, `apps/web/src/i18n/format.ts`, `apps/web/test/integration/availability.integration.test.ts`, `packages/database/prisma/{dev-defaults.ts,migrations/20261215100000_*,migrations/20261215100100_*}`, `packages/database/test/{catalogue-availability,seed}.integration.test.ts`, `packages/validators/src/availability.ts`. Edited: `schema.prisma`, `seed.ts`, `eslint.config.mjs`, `tooling/lint-rules/boundaries.{mjs,test.mjs}`, `turbo.json`, `apps/web/{next.config.ts,tsconfig.json,package.json}`, `apps/web/src/{app,i18n,styles}`, `pnpm-lock.yaml`, and the docs in the changelog's `slice-1` entry. No `apps/admin`, no `packages/{ui,auth,config,types,utils,api}`, no payment code, no `.claude/` folder, `LICENSE` untouched.
