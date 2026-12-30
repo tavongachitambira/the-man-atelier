@@ -28,12 +28,25 @@ const dayFormat = new Intl.DateTimeFormat(LOCALE, {
   timeZone: 'UTC',
 });
 
+const shortDayFormat = new Intl.DateTimeFormat(LOCALE, {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
 const part = (parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): string =>
   parts.find((p) => p.type === type)?.value ?? '';
 
 /** A YYYY-MM-DD local date as "Wednesday 16 December". */
 export function formatDay(localDate: string): string {
   const parts = dayFormat.formatToParts(new Date(`${localDate}T00:00:00Z`));
+  return `${part(parts, 'weekday')} ${part(parts, 'day')} ${part(parts, 'month')}`;
+}
+
+/** A YYYY-MM-DD local date as "Wed 16 Dec", for places with little room. */
+export function formatShortDay(localDate: string): string {
+  const parts = shortDayFormat.formatToParts(new Date(`${localDate}T00:00:00Z`));
   return `${part(parts, 'weekday')} ${part(parts, 'day')} ${part(parts, 'month')}`;
 }
 
@@ -76,3 +89,7 @@ export function localDateOfInstant(instantMs: number, timeZone: string): string 
 /** "Wednesday 16 December, 10:00 am", in a time zone. */
 export const formatInstant = (instantMs: number, timeZone: string): string =>
   `${formatDay(localDateOfInstant(instantMs, timeZone))}, ${formatClock(instantMs, timeZone)}`;
+
+/** "Wed 16 Dec, 10:00 am": a time that still says its date once a list is closed. */
+export const formatShortInstant = (instantMs: number, timeZone: string): string =>
+  `${formatShortDay(localDateOfInstant(instantMs, timeZone))}, ${formatClock(instantMs, timeZone)}`;

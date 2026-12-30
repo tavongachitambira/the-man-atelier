@@ -1,17 +1,21 @@
+import { randomUUID } from 'node:crypto';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { AvailabilityResults } from '@/components/availability-results';
 import { priceLabel } from '@/components/price-label';
+import { RequestForm } from '@/components/request-form';
 import { formatDuration } from '@/i18n/format';
 import { messages } from '@/i18n/messages';
 import { parseAvailabilityQuery, type RawSearchParams } from '@/lib/availability-query';
+import { toRequestFormView } from '@/lib/request-view';
 import { listPublicCatalogue } from '@/modules/catalog-services';
+import { replyWindowHours } from '@/modules/platform';
 import { getAvailability, type AvailabilityResult } from '@/modules/scheduling';
+import { submitRequestAction } from './actions';
 
 export const metadata: Metadata = { title: messages.book.heading };
 
-/** Two weeks at a time; the use case adds "earlier" and "later" links. */
-const DAYS_SHOWN = 14;
+/** Four weeks of times at once, so choosing does not mean paging back and forth and losing choices. */
+const DAYS_SHOWN = 28;
 
 function problemText(
   query: ReturnType<typeof parseAvailabilityQuery>,
@@ -53,6 +57,33 @@ export default async function BookPage({
   const selected = new Set(query.kind === 'valid' ? query.services : []);
   const problem = problemText(query, availability);
 
+  const requestSection = () => {
+    if (query.kind !== 'valid' || availability?.status !== 'ok') return null;
+    // Unset outside local development until the owner decides it (Q-020): requests would be refused.
+    const hours = replyWindowHours();
+    if (hours === null) {
+      return (
+        <>
+          <h2 id="request-heading">{messages.book.closedHeading}</h2>
+          <p className="notice">{messages.actionErrors.unavailable}</p>
+        </>
+      );
+    }
+    const bySlug = new Map(
+      catalogue.flatMap((category) => category.services).map((service) => [service.slug, service]),
+    );
+    const services = query.services.flatMap((slug) => bySlug.get(slug) ?? []);
+    return (
+      <RequestForm
+        // A different selection of services is a different form.
+        key={query.services.join()}
+        action={submitRequestAction}
+        idempotencyKey={randomUUID()}
+        view={toRequestFormView(availability, services, hours)}
+      />
+    );
+  };
+
   return (
     <>
       <h1>{messages.book.heading}</h1>
@@ -61,9 +92,11 @@ export default async function BookPage({
       {catalogue.length === 0 ? (
         <p>{messages.book.noServices}</p>
       ) : (
-        <form method="get" action="/book#results">
-          <fieldset>
-            <legend>{messages.book.servicesLegend}</legend>
+        <form method="get" action="/book#request">
+          <fieldset id="services">
+            <legend>
+              <h2>{messages.book.servicesLegend}</h2>
+            </legend>
             {catalogue.map((category) => (
               <div
                 key={category.id}
@@ -102,17 +135,19 @@ export default async function BookPage({
         </form>
       )}
 
+      {/* Where the form's address points. Not focusable: a ring round the whole form says nothing, and the
+          browser already continues tabbing from here. */}
       {query.kind !== 'empty' && (
-        <section id="results" className="results" tabIndex={-1} aria-labelledby="results-heading">
+        <div id="request" className="step">
           {problem ? (
             <>
-              <h2 id="results-heading">{messages.book.problemHeading}</h2>
+              <h2 id="request-heading">{messages.book.problemHeading}</h2>
               <p className="notice">{problem}</p>
             </>
-          ) : availability?.status === 'ok' ? (
-            <AvailabilityResults result={availability} />
-          ) : null}
-        </section>
+          ) : (
+            requestSection()
+          )}
+        </div>
       )}
     </>
   );

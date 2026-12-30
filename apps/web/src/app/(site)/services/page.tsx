@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { priceLabel } from '@/components/price-label';
 import { formatDuration } from '@/i18n/format';
 import { messages } from '@/i18n/messages';
+import { bookHref } from '@/lib/availability-query';
 import { listPublicCatalogue } from '@/modules/catalog-services';
 
 export const metadata: Metadata = { title: messages.services.heading };
@@ -53,7 +54,7 @@ export default async function ServicesPage() {
                   )}
                   <p>
                     <Link
-                      href={`/book?service=${encodeURIComponent(service.slug)}#results`}
+                      href={bookHref([service.slug])}
                       aria-label={messages.services.checkTimesFor(service.name)}
                     >
                       {messages.services.checkTimes}

@@ -106,3 +106,41 @@ jobs:
       - uses: ./.github/actions/setup
       # No application environment is passed: the build must not depend on runtime configuration or secrets.
       - run: pnpm build
+
+  e2e:
+    name: End-to-end tests (Playwright, PostgreSQL 18, Mailpit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: atelier
+          POSTGRES_PASSWORD: atelier_ci_password
+          POSTGRES_DB: atelier
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U atelier -d atelier"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.34.1
+        ports:
+          - 8025:8025
+    env:
+      APP_ENV: local
+      DATABASE_URL: postgresql://atelier:atelier_ci_password@localhost:5432/atelier
+      MAILPIT_URL: http://127.0.0.1:8025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @repo/database db:migrate
+      - name: DEV DEFAULT data (refused outside APP_ENV=local)
+        run: pnpm db:seed
+      - run: pnpm build
+      - run: pnpm --filter @repo/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { serviceSlugSchema } from './availability';
+import { EMAIL_MAX_LENGTH, NAME_MAX_LENGTH, PHONE_MAX_LENGTH } from './limits';
 
 // What a guest sends when asking for an appointment (FR-BKG-001, FR-BKG-004, SEC-006). Shared by the form and
 // by the server code behind it, so both apply the same rules. Output is normalised: the name is trimmed, the
@@ -10,8 +11,6 @@ import { serviceSlugSchema } from './availability';
 export const MAX_REQUEST_SERVICES = 3;
 /** FR-BKG-001: one preferred time and up to two alternates. */
 export const MAX_PREFERRED_STARTS = 3;
-export const NAME_MAX_LENGTH = 100;
-export const EMAIL_MAX_LENGTH = 254;
 
 /** The browser makes one key per rendered form (a UUID is 36 characters); a retry carries the same key. */
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{16,128}$/;
@@ -42,7 +41,7 @@ export function normalisePhone(raw: string): string | null {
 
 const phoneSchema = z
   .string()
-  .max(40, 'Enter a phone number we can call or message')
+  .max(PHONE_MAX_LENGTH, 'Enter a phone number we can call or message')
   .transform((value, ctx) => {
     const phone = normalisePhone(value);
     if (phone === null) {

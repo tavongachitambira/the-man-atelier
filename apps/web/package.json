@@ -11,7 +11,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --config vitest.config.ts",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@next/env": "16.5.3",
@@ -24,10 +25,17 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
     "@types/node": "catalog:",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "fast-check": "4.11.0",
+    "jsdom": "31.3.0",
+    "pg": "8.23.1",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

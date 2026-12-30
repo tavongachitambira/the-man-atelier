@@ -65,12 +65,12 @@ describe('parseAvailabilityQuery', () => {
 });
 
 describe('bookHref', () => {
-  it('builds an address that lands on the results', () => {
-    expect(bookHref(['a'])).toBe('/book?service=a#results');
+  it('builds an address that lands on the request form', () => {
+    expect(bookHref(['a'])).toBe('/book?service=a#request');
     expect(bookHref(['a', 'b'], '2026-12-22')).toBe(
-      '/book?service=a&service=b&from=2026-12-22#results',
+      '/book?service=a&service=b&from=2026-12-22#request',
     );
-    expect(bookHref(['a'], null)).toBe('/book?service=a#results');
+    expect(bookHref(['a'], null)).toBe('/book?service=a#request');
   });
 
   it('round-trips through the parser', () => {

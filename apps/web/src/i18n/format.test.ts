@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDay, formatDuration, formatZoneName, joinList } from './format';
+import {
+  formatClock,
+  formatDay,
+  formatDuration,
+  formatShortDay,
+  formatShortInstant,
+  formatZoneName,
+  joinList,
+} from './format';
 
 describe('formatDuration', () => {
   it.each([
@@ -52,5 +60,18 @@ describe('joinList', () => {
     expect(joinList(['A'])).toBe('A');
     expect(joinList(['A', 'B'])).toBe('A and B');
     expect(joinList(['A', 'B', 'C'])).toBe('A, B and C');
+  });
+});
+
+describe('formatShortDay and formatShortInstant', () => {
+  it('shorten the weekday and month but keep the date, so a closed list still says which day', () => {
+    expect(formatShortDay('2026-12-16')).toBe('Wed 16 Dec');
+    expect(formatShortDay('2027-01-01')).toBe('Fri 1 Jan');
+  });
+
+  it('give the date and clock time in the business zone, not the machine zone', () => {
+    // 18:45 UTC on 15 December is 00:15 on the 16th in India.
+    const instant = Date.parse('2026-12-15T18:45:00Z');
+    expect(formatShortInstant(instant, 'Asia/Kolkata')).toBe('Wed 16 Dec, 12:15 am');
   });
 });

@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Zod schemas shared by client forms, server code and future clients. Imports nothing from the monorepo.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./limits": "./src/limits.ts"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",

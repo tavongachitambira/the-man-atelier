@@ -39,4 +39,6 @@ export type { AppointmentStatus } from './domain/status';
 export { createAcknowledgementHandler } from './application/acknowledgement';
 export type { AcknowledgementDeps } from './application/acknowledgement';
 export { estimateText } from './application/estimate-text';
+export { estimateTotal } from './domain/estimate';
+export type { Estimate } from './domain/estimate';
 export { drainBookingOutbox } from './application/outbox-job';

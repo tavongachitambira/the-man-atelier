@@ -35,10 +35,10 @@ export function parseAvailabilityQuery(params: RawSearchParams): ParsedQuery {
   return { kind: 'valid', services: parsed.data.services, from: parsed.data.from };
 }
 
-/** A link to the availability page for these services, optionally from a date, landing on the results. */
+/** A link to the request page for these services, optionally from a date, landing on the form. */
 export function bookHref(services: readonly string[], from?: string | null): string {
   const query = new URLSearchParams();
   for (const slug of services) query.append('service', slug);
   if (from) query.set('from', from);
-  return `/book?${query.toString()}#results`;
+  return `/book?${query.toString()}#request`;
 }
