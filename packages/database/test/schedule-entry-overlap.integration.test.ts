@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPrismaClient, type PrismaClient } from '../src';
 import {
   createTestDatabase,
+  DEADLOCK_DETECTED,
   EXCLUSION_VIOLATION,
   hasSqlState,
   type TestDatabase,
@@ -37,15 +38,20 @@ afterAll(async () => {
 });
 
 describe('overlapping ACTIVE entries for one staff member', () => {
-  it(`lets exactly one of ${BURST} simultaneous inserts win; the rest are exclusion violations`, async () => {
+  it(`lets exactly one of ${BURST} simultaneous inserts win and refuses the rest`, async () => {
     const staffId = await newStaff('burst');
 
     const { fulfilled, rejected } = await runOverlappingBurst(prisma, staffId, BURST);
 
     expect(fulfilled).toHaveLength(1);
     expect(rejected).toHaveLength(BURST - 1);
+    // PostgreSQL checks an exclusion constraint after inserting, so two simultaneous writers can end up
+    // waiting on each other; one is then refused as a deadlock instead. Either way it stored nothing.
     for (const failure of rejected) {
-      expect(hasSqlState(failure.reason, EXCLUSION_VIOLATION), String(failure.reason)).toBe(true);
+      const refused =
+        hasSqlState(failure.reason, EXCLUSION_VIOLATION) ||
+        hasSqlState(failure.reason, DEADLOCK_DETECTED);
+      expect(refused, String(failure.reason)).toBe(true);
     }
     expect(await prisma.scheduleEntry.count({ where: { staffId } })).toBe(1);
   });

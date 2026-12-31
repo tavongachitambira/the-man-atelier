@@ -15,6 +15,8 @@ export function hasSqlState(error: unknown, sqlState: string, depth = 0): boolea
 }
 
 export const EXCLUSION_VIOLATION = '23P01';
+/** Writers that each wait on the other's uncommitted row: one of them is refused with this. */
+export const DEADLOCK_DETECTED = '40P01';
 export const CHECK_VIOLATION = '23514';
 export const FOREIGN_KEY_VIOLATION = '23503';
 /** Raised by ON DELETE RESTRICT (NO ACTION raises 23503 instead). */
