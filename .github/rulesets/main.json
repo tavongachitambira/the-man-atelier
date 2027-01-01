@@ -47,6 +47,10 @@
           {
             "context": "Production build",
             "integration_id": 15368
+          },
+          {
+            "context": "End-to-end tests (Playwright, PostgreSQL 18, Mailpit)",
+            "integration_id": 15368
           }
         ]
       }

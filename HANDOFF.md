@@ -2,16 +2,14 @@
 
 > Living session log required by the project's commit/handoff protocol. Update at the end of every work session.
 
-**Last updated:** 2026-12-30 · **Branch:** `main` · **Phase:** Slices 0 and 1 are done. **Slice 2 is built, including part 4b, the request form. The part 4b commits are NOT PUSHED** (the GitHub token pasted in that session was rejected), so CI has not run on them.
+**Last updated:** 2026-12-31 · **Branch:** `main` · **Phase:** Slices 0, 1 and **2 are done.** Slice 2 ended with part 4b, the request form: all six CI jobs passed on `cee0b9e` (run 52962901422). Slice 3 waits for the ADR-0007 decision.
 
 ## Start here (new session)
-1. Read `CLAUDE.md`, then this file. Run `git fetch && git status -sb`.
-2. **If `origin/main` is still `418e14b`,** the part 4b work is only in the bundle `mane-atelier-slice2-part4b.bundle`, delivered in that chat. Apply it on a clean clone: `git pull --ff-only /path/to/mane-atelier-slice2-part4b.bundle main`. Then push, and read CI (next task).
-3. In a chat sandbox, set up the toolchain from "Environment notes". The GitHub token is pasted in a separate message and is never written into the repository, the docs or memory. **Test it first** (`GET /user`): a 401 means it is unusable.
+1. Read `CLAUDE.md`, then this file. Run `git fetch` and check `main` is at `cee0b9e` or newer with CI green.
+2. In a chat sandbox, set up the toolchain from "Environment notes". The GitHub token is pasted in a separate message and is never written into the repository, the docs or memory. **Test it first** (`GET /user`): a 401 means it is unusable.
 
 ## Current state
-- **What works (locally):** a guest requests a time at `/book` (with or without JavaScript), sees `/book/received`, gets the acknowledgement e-mail (Mailpit) and opens `/manage/[token]` from it.
-- **Local commits on top of `418e14b`:** `1858526` manage page without JavaScript · `f6d8d56` part 4b, the request form · `7c01a75` tick on a passed field, thank-you line · then the docs commit that carries this file.
+- **What works:** a guest requests a time at `/book` (with or without JavaScript), sees `/book/received`, gets the acknowledgement e-mail (local Mailpit only, KI-30) and opens `/manage/[token]` from it.
 - ADR-0001 to 0006, 0011 and 0013 Accepted; ADR-0007 (auth), 0009 (media) and 0012 (hosting) Needs evaluation; 0008 and 0010 Proposed. The `spike/adr-0007-auth` branch is throwaway and never merges.
 - **Q-070 (build vs buy) has no formal answer: work proceeds on "build, as documented".**
 
@@ -20,35 +18,36 @@
 |---|---|
 | Slice 0 and Slice 1 | Done, verified in CI. The Docker steps are still unrun (KI-19) |
 | Slice 2 parts 1 to 4a | Done and verified in CI (`21a857c`, `89b3378`, `41b3f6c`, `6040323`, `66c3ab4`) |
-| Slice 2 part 4b, request form | Built (`f6d8d56`, `7c01a75`), verified locally only |
+| Slice 2 part 4b, request form | **Done**, verified in CI (`f6d8d56`, `7c01a75`; green on `cee0b9e`) |
 
 **Slice 2 against its definition of done** ("a guest can submit from the browser, TC-BKG-001 passes end to end, the form has component and accessibility tests, and docs, HANDOFF and changelog are updated"):
 
 | Criterion | State |
 |---|---|
-| A guest can submit from the browser | **Met locally:** real Chromium, phone with and without JavaScript, and desktop |
-| TC-BKG-001 passes end to end | **Met locally** (form, stored `REQUESTED`, outbox job, Mailpit, e-mailed link). The new CI `e2e` job has **never run** |
+| A guest can submit from the browser | **Met:** real Chromium, phone with and without JavaScript, and desktop |
+| TC-BKG-001 passes end to end | **Met in CI:** form, stored `REQUESTED`, outbox job, Mailpit, e-mailed link |
 | The form has component and accessibility tests | **Met:** React Testing Library with axe-core; axe-core again in the browser, light and dark |
 | Docs, HANDOFF and changelog updated | **Met** |
 
-**Verdict: met locally; Slice 2 stays open until the commits are pushed and all six CI jobs are green.** Outside that definition, two R1 requirements on this form are still unmet and block launch: no privacy notice or consent record (FR-LEG-001, KI-31) and no cancellation policy (FR-BKG-003, Q-022, KI-32).
+**Verdict: met.** Outside that definition, two R1 requirements on this form are still unmet and block launch: no privacy notice or consent record (FR-LEG-001, KI-31) and no cancellation policy (FR-BKG-003, Q-022, KI-32).
 
 ## Next task
-1. **Push the local commits and read CI,** above all the first run of `e2e` (PostgreSQL and Mailpit service containers, Playwright's own Chromium). Then add its check, `End-to-end tests (Playwright, PostgreSQL 18, Mailpit)`, to `.github/rulesets/main.json`, and record the run here.
-2. **Then Slice 3** (owner inbox), which waits for the ADR-0007 decision: do not start sign-in before it. When it comes, note that `/admin` sends `no-referrer`, so its forms fail without JavaScript exactly as the manage page did (KI-35).
+**Slice 3** (owner inbox), which waits for the ADR-0007 decision: do not start sign-in before it. Two things it must handle:
+- `/admin` sends `no-referrer`, so its forms fail without JavaScript exactly as the manage page did (KI-35).
+- Approving can lose a race as a deadlock (`40P01`) as well as an overlap (`23P01`); treat both as the same conflict (KI-36).
 
 **Deferred and why:** privacy notice and `consent_record` (business facts and review), reference photos (ADR-0009), bot challenge (no provider), owner alerts (Slice 4), consultation answers (owner's questions), `notification`.
 
 ## Waiting on the owner or the developer
-1. **Rotate every token pasted into chat,** including the rejected one of the part 4b session.
+1. **Revoke every token pasted into chat,** including both from the part 4b session (one was rejected; the one that pushed expires 2027-01-30).
 2. **Confirm the `/manage` referrer policy.** SEC-004 said `no-referrer`; that stopped the page working without JavaScript, so it now sends `strict-origin`, which still never includes the token (KI-35). Say if you want it another way.
-3. **Branch protection:** import `.github/rulesets/main.json` (the token has no Administration permission); also turn on secret scanning with push protection and Dependabot alerts.
+3. **Branch protection:** import `.github/rulesets/main.json`, which now requires all six checks (the token has no Administration permission). If you imported it earlier, add `End-to-end tests (Playwright, PostgreSQL 18, Mailpit)` to the rule. Also turn on secret scanning with push protection and Dependabot alerts.
 4. **Q-022, the cancellation policy,** and the business facts and review for the **privacy notice** (KI-31, KI-32).
 5. **Q-020, the reply window:** `REPLY_WINDOW_HOURS` is required outside local; 24 locally is a DEV DEFAULT.
 6. **KI-27** (the cap message confirms an address has a waiting request) and **KI-28** (a new submission overwrites the stored name and phone).
 7. **KI-24** (no `currency` column) and **KI-25** (the availability engine's definitions).
 8. **ADR-0007** before Slice 3; **ADR-0010** e-mail provider (KI-30; nodemailer can be reconsidered from 2027-01-03); **ADR-0012** hosting (KI-29: the proxy header; KI-30: the job scheduler).
-9. On a machine with Docker: `docker compose up -d`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev` (KI-19, KI-20).
+9. On a machine with Docker: `docker compose up -d`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev` (KI-19).
 
 ## Environment notes for chat-sandbox sessions
 Node 22, no Docker, no `psql`, only package-registry hosts (not `nodejs.org`, `binaries.prisma.sh` or Docker Hub). What worked: `npm install --prefix /opt/tc node-linux-x64@26.14.0 corepack@0.36.0 @embedded-postgres/linux-x64@18.7.0-beta.19 --ignore-scripts`, then `node scripts/hydrate-symlinks.js` in the PostgreSQL package, `corepack enable` (pnpm 12.26.0 via `packageManager`), PostgreSQL started as a non-root user (`useradd`, `initdb`, `pg_ctl`). **Background processes die when a command returns**, so wrap PostgreSQL and the tests in one script (create the `atelier` database, set `DATABASE_URL`, run the command, stop the server).
@@ -83,7 +82,12 @@ Q-001, Q-002, Q-003, Q-006, Q-007, Q-070, Q-010, Q-011, Q-012, Q-014, Q-015, Q-0
 `docs/12-maintenance/known-issues.md` (KI-01 to KI-35) and `docs/12-maintenance/technical-debt.md` (up to TD-28). The repository is public and MIT (Q-007); the name's spelling `the-man-atelier` versus "The Mane Atelier" is open (Q-001); the repository uses the **SHA-256 git object format** (quote 7-character short hashes).
 
 ## Repository / push status
-**Not pushed.** `origin/main` is `418e14b` (checked 2026-12-30; CI run 52418678994 on it passed all five jobs). The part 4b commits are local and in `mane-atelier-slice2-part4b.bundle`. The token pasted for that session answered 401 "Bad credentials" from the start, so no push was attempted. **Do not assume a push happened without checking:** `git fetch && git status -sb`, then compare `git log origin/main -1`.
+**Pushed and green.** Part 4b reached `main` on 2026-12-31 with a second token (the first was rejected with 401). CI:
+- Run 52914257914 on `3b3196a`: the new `e2e` job failed at `db:seed` (no generated Prisma client); fixed in `c32cd5f`, which also fixes the documented fresh-clone setup.
+- Run 52961729071 on `c32cd5f`: `e2e` passed; the Slice 1 overlap burst test failed on a deadlock; fixed in `cee0b9e` (KI-36).
+- Run 52962901422 on `cee0b9e`: **all six jobs passed.** Job and step results only; the logs were not read (their host is blocked from the sandbox).
+
+The commit that carries this file follows `cee0b9e`; check its run with `git fetch` and the API. **Verify any push with `git ls-remote origin refs/heads/main`.**
 
 ## History: completed 2026-12-29 to 2026-12-30 (Slice 2 part 4b)
 - **The request form** (`f6d8d56`): `(book)/book/page.tsx` renders the service choice (GET) and, for a chosen selection, `components/request-form.tsx` (client, `useActionState`) with `form-fields.tsx`; `lib/request-view.ts` words everything on the server; `lib/request-form.ts` (state and error mapping), `lib/confirmation.ts` (the cookie), `(book)/book/received/page.tsx` with `components/request-received.tsx`. `components/availability-results.tsx` is gone: free times are now the select options.
@@ -130,10 +134,10 @@ Q-001, Q-002, Q-003, Q-006, Q-007, Q-070, Q-010, Q-011, Q-012, Q-014, Q-015, Q-0
 
 ## Not verified / not done
 - **GitHub Actions log text was never read** (the sandbox cannot reach the log hosts): results, timings and annotations were. If a failure ever needs the log, open the run page on GitHub.
-- **`docker compose up`** (KI-19) and the **`prisma db seed` wrapper** (KI-20) have still never run anywhere. `prisma migrate deploy` and `migrate diff` have, in CI.
+- **`docker compose up`** (KI-19) has still never run anywhere. `prisma migrate deploy`, `migrate diff` and `pnpm db:seed` have, in CI.
 - **Branch protection, secret scanning with push protection and Dependabot alerts** are not enabled (no *Administration* permission). Import `.github/rulesets/main.json` (Settings, Rules, Rulesets, New ruleset, Import a ruleset); the importer was not tried. Whether Dependabot and code scanning work on a SHA-256 repository is unknown (KI-21).
 - The other rows of the playbook's Appendix A (beyond foundations and Slice 2) are unread. No rate limit on the public pages (TD-20); the pages render per request (TD-21).
-- **Part 4b:** nothing has run in CI; no WebKit or Firefox run (TD-28); no keyboard-only walk-through (part of TC-PLT-001).
+- **Part 4b:** no WebKit or Firefox run (TD-28); no keyboard-only walk-through (part of TC-PLT-001).
 
 ## Files changed in the 2026-12-19 session
 Added: `apps/web/src/modules/{scheduling,catalog-services}` (domain, application, data, index), `apps/web/src/{components,lib}`, `apps/web/src/app/(site)/services`, `apps/web/src/i18n/format.ts`, `apps/web/test/integration/availability.integration.test.ts`, `packages/database/prisma/{dev-defaults.ts,migrations/20261215100000_*,migrations/20261215100100_*}`, `packages/database/test/{catalogue-availability,seed}.integration.test.ts`, `packages/validators/src/availability.ts`. Edited: `schema.prisma`, `seed.ts`, `eslint.config.mjs`, `tooling/lint-rules/boundaries.{mjs,test.mjs}`, `turbo.json`, `apps/web/{next.config.ts,tsconfig.json,package.json}`, `apps/web/src/{app,i18n,styles}`, `pnpm-lock.yaml`, and the docs in the changelog's `slice-1` entry. No `apps/admin`, no `packages/{ui,auth,config,types,utils,api}`, no payment code, no `.claude/` folder, `LICENSE` untouched.
