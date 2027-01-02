@@ -1,7 +1,7 @@
 # Authentication and Authorization
 
 > **Purpose:** Identities, credentials, tokens, sessions and authorization enforcement — the security-critical design for the owner, guests and (R2) customers.
-> **Status:** Draft v0.1 · 2026-12-07 · Proposed; the library choice is **Needs evaluation** ([ADR-0007](../05-architecture/adr/0007-authentication-strategy.md)). OWASP cheat sheets are named as references and **not re-fetched**.
+> **Status:** Draft v0.1 · 2026-12-07 · The owner login's library and terms are **Accepted** ([ADR-0007](../05-architecture/adr/0007-authentication-strategy.md), 2027-01-02); the rest is proposed. OWASP cheat sheets are named as references and **not re-fetched**.
 > **Related:** [Roles](../03-users-and-experience/user-roles-and-permissions.md) · [Access control](../08-security-and-compliance/access-control.md) · [Threat model](../08-security-and-compliance/threat-model.md)
 
 ## 1. Identity types

@@ -25,7 +25,7 @@
 | KI-10 | Docs tree includes payment documents though payments are **not in the MVP** | Kept, marked R2/R3; no R1 payment code |
 | KI-11 | Candidate tree has `apps/admin`, `packages/{ui,auth,config,api,types,utils}` but the brief says no packages without a clear responsibility | Package-justification test; most deferred or rejected ([ADR-0003](../05-architecture/adr/0003-monorepo-pnpm-turborepo.md)) |
 | KI-12 | `tsconfig.base.json` and `packages/config` overlap | Root file only for now |
-| KI-13 | "Auth.js or alternatives" — Auth.js is now in maintenance mode ([S36](../01-product/research/bibliography.md)) | ADR-0007 Needs evaluation |
+| KI-13 | **Resolved 2027-01-02:** "Auth.js or alternatives" (Auth.js is in maintenance mode, [S36](../01-product/research/bibliography.md)) | ADR-0007 accepted Better Auth for the owner login |
 | KI-14 | Brief lists accounts, deposits and payments for appointments but also owner approval — **order of operations undefined** | `AWAITING_DEPOSIT` state designed, owner-gated (Q-023) |
 | KI-15 | Reviews/testimonials/before-after photos requested, but **consent** is required for client images | Consent gating built into requirements |
 | KI-16 | The 20 Checks guide's legal notes are **UK/EU-specific** | Adapted to India with unverified items flagged ([legal](../08-security-and-compliance/legal-and-regulatory-considerations.md)) |
